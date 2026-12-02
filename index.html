@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Academic English Daily</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study companion: calm, clear, a little proud of the streak
+   IDEA a British exam notebook with a red post-box cover: the 126-day grid is the cover's pattern
+   PICTURE the 18-week grid of days filling with gold, streak number large beside it
+   COLOUR post-box red band, paper white / night ink, gold for done days, four part-of-speech colours
+   TYPE Schibsted Grotesk for English and figures + IBM Plex Sans Thai for Thai
+   LAYOUT red band with streak + grid across the top, three task cards beneath; phone: stack, bottom tab bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--ink:light-dark(#151515,#f1f1f1);--mute:light-dark(#5d5d5d,#a9a9ad);--line:light-dark(#e5e5e2,#2b2c30);--panel:light-dark(#f6f5f2,#1b1c20);--red:light-dark(#c8102e,#a50d26);--gold:#ffc21a;--n:light-dark(#1f4fd1,#86a6ff);--v:light-dark(#c8102e,#ff7b8e);--a:light-dark(#0a7d55,#5fd3a5);--d:light-dark(#7a3fc8,#c09bff);--ok:light-dark(#0a7d55,#5fd3a5);--bad:light-dark(#c8102e,#ff7b8e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai","Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+.en,h1,h2,h3,.num{font-family:"Schibsted Grotesk","IBM Plex Sans Thai",system-ui,sans-serif}
+h1,h2,h3{line-height:1.1;letter-spacing:-.02em;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--n);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,4vw)}
+.top{display:flex;align-items:center;gap:16px;padding:12px max(16px,4vw);border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:18px;display:flex;align-items:center;gap:10px}
+.brand i{width:22px;height:22px;border-radius:5px;background:var(--red);display:inline-block}
+.tabs{display:flex;gap:4px;margin-left:auto}
+.tab{border:0;background:none;padding:10px 14px;border-radius:10px;min-height:44px;color:var(--mute);font-weight:600}
+.tab[aria-current=page]{background:var(--panel);color:var(--ink)}
+.tabbar{display:none}
+.band{background:var(--red);color:#fff}
+.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:clamp(20px,4vw,48px);align-items:center;padding-block:clamp(24px,4vw,48px)}
+.hero .k{opacity:.85;font-size:15px}
+.streak{display:flex;align-items:flex-end;gap:12px;margin:6px 0 8px}
+.streak .num{font-size:clamp(72px,12vw,120px);font-weight:800;line-height:.9;letter-spacing:-.04em}
+.streak span{font-size:20px;font-weight:600;padding-bottom:8px}
+.flame{width:40px;height:52px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(19,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(7,auto);gap:4px}
+.cell{aspect-ratio:1;border-radius:4px;background:rgba(255,255,255,.16)}
+.cell.done{background:var(--gold)}
+.cell.part{background:rgba(255,194,26,.45)}
+.cell.today{box-shadow:0 0 0 2px #fff inset}
+.cell.fut{background:rgba(255,255,255,.07)}
+.gridcap{display:flex;justify-content:space-between;font-size:13px;opacity:.85;margin-top:8px}
+.sec{padding-block:28px}
+.sec h2{font-size:24px;margin-bottom:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.card h3{font-size:19px}
+.card p{margin:0;color:var(--mute);font-size:15px}
+.card .row{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:8px}
+.pill{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--line);white-space:nowrap}
+.pill.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.btn{border:0;border-radius:12px;padding:10px 18px;min-height:44px;font-weight:700;background:var(--ink);color:var(--bg)}
+.btn.red{background:var(--red);color:#fff}
+.btn.ghost{background:none;border:1.5px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.check{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none}
+.check.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.cardhead{display:flex;gap:10px;align-items:center}
+.week{border-left:4px solid var(--red);padding:4px 0 4px 14px;color:var(--mute)}
+.week b{color:var(--ink)}
+/* path */
+.mod{border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:hidden}
+.mod summary{list-style:none;padding:16px 18px;display:flex;justify-content:space-between;gap:10px;cursor:pointer;background:var(--panel)}
+.mod summary::-webkit-details-marker{display:none}
+.mod summary h3{font-size:18px}
+.mod summary small{color:var(--mute)}
+.les{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 18px;border-top:1px solid var(--line)}
+.les .id{font-weight:700;color:var(--mute)}
+.les.wk{background:color-mix(in srgb,var(--red) 7%,transparent);font-weight:700;grid-template-columns:1fr}
+/* lesson */
+.lhead{display:flex;align-items:center;gap:12px;padding-block:18px}
+.lhead h1{font-size:clamp(24px,4vw,34px)}.lhead .pill{display:inline-block;margin-bottom:6px}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:22px}
+.st{border:0;background:none;padding:0;text-align:left;font-size:13px;color:var(--mute)}
+.st i{display:block;height:6px;border-radius:9px;background:var(--line);margin-bottom:6px}
+.st.on{color:var(--ink);font-weight:700}.st.on i{background:var(--red)}.st.past i{background:var(--ink)}
+.para{font-size:clamp(18px,2.4vw,22px);line-height:1.7;background:var(--panel);border-radius:16px;padding:22px;border:1px solid var(--line)}
+.lead{font-size:17px;color:var(--mute);max-width:65ch}
+.q{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.q .s{font-size:17px;margin-bottom:10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 14px;min-height:44px;font-weight:600}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.fb{font-size:15px;margin-top:8px;color:var(--mute)}
+.fb b.ok{color:var(--ok)}.fb b.no{color:var(--bad)}
+.blocks{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
+.blk{border-radius:12px;padding:10px 12px;min-width:4.5em}
+.blk .w{font-weight:700;font-size:18px}.blk .t{font-size:13px;font-weight:600}
+.N{background:color-mix(in srgb,var(--n) 14%,transparent);color:var(--n)}
+.V{background:color-mix(in srgb,var(--v) 14%,transparent);color:var(--v)}
+.A{background:color-mix(in srgb,var(--a) 14%,transparent);color:var(--a)}
+.D{background:color-mix(in srgb,var(--d) 14%,transparent);color:var(--d)}
+.X{background:var(--panel);color:var(--mute)}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-bottom:22px}
+.role{border-radius:14px;padding:16px}
+.role h3{font-size:18px;margin-bottom:4px}
+.role p{margin:0;color:var(--ink);font-size:15px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px;margin-bottom:18px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--panel);font-size:14px}
+.note{background:color-mix(in srgb,var(--gold) 22%,transparent);border-radius:14px;padding:14px 16px;font-size:15px}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
+.cmp>div{border-radius:12px;padding:12px 14px;font-size:16px}
+.cmp .x{background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.cmp .y{background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.cmp small{display:block;font-weight:700;font-size:13px;margin-bottom:2px}
+.why{grid-column:1/-1;color:var(--mute);font-size:15px;padding:0 4px}
+.tapw{border:0;background:none;padding:2px 3px;border-radius:6px;font-size:17px}
+.tapw.right{background:color-mix(in srgb,var(--ok) 20%,transparent)}
+.tapw.wrong{background:color-mix(in srgb,var(--bad) 18%,transparent);text-decoration:line-through}
+textarea{width:100%;min-height:140px;font:17px/1.6 "Schibsted Grotesk","IBM Plex Sans Thai",sans-serif;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+input.fix{width:100%;font:17px "Schibsted Grotesk",sans-serif;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.issue{border-left:4px solid var(--bad);background:var(--panel);border-radius:0 12px 12px 0;padding:12px 14px;margin-bottom:10px}
+.issue .qt{font-weight:700;font-family:"Schibsted Grotesk",sans-serif}
+.foot{display:flex;justify-content:space-between;gap:10px;padding-block:22px;border-top:1px solid var(--line);margin-top:22px}
+.score{font-size:40px;font-weight:800}
+.hl{display:inline-flex;flex-direction:column;align-items:center;line-height:1.25;border-radius:8px;padding:2px 6px 1px;margin:2px 1px;font-weight:700;vertical-align:middle}
+.hl small{font-size:11px;font-weight:600;opacity:.85;font-family:"Schibsted Grotesk",sans-serif}
+.hl.N,.hl.S{background:color-mix(in srgb,var(--n) 14%,transparent);color:var(--n)}
+.hl.V{background:color-mix(in srgb,var(--v) 14%,transparent);color:var(--v)}
+.hl.A,.hl.O{background:color-mix(in srgb,var(--a) 14%,transparent);color:var(--a)}
+.hl.D{background:color-mix(in srgb,var(--d) 14%,transparent);color:var(--d)}
+.teach{border-radius:18px;padding:20px 22px;margin-bottom:20px;color:var(--ink)}
+.teach.N,.teach.S{background:color-mix(in srgb,var(--n) 10%,var(--bg));border-left:6px solid var(--n)}
+.teach.V{background:color-mix(in srgb,var(--v) 9%,var(--bg));border-left:6px solid var(--v)}
+.teach.A{background:color-mix(in srgb,var(--a) 10%,var(--bg));border-left:6px solid var(--a)}
+.teach.D{background:color-mix(in srgb,var(--d) 10%,var(--bg));border-left:6px solid var(--d)}
+.teach.X{background:var(--panel);border-left:6px solid var(--ink)}
+.teach h2{font-size:clamp(24px,3.5vw,30px);margin:4px 0 10px}
+.teach p{margin:0 0 10px;font-size:17px}
+.teach ul{margin:6px 0 0;padding-left:20px}.teach li{margin-bottom:6px}
+.teach .tag{font-size:13px;font-weight:700;color:var(--mute)}
+.sub{font-size:19px;margin:22px 0 10px;display:flex;align-items:center;gap:10px}
+.exs{display:grid;gap:10px;margin-bottom:8px}
+.exi{border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.ex1{font-size:18px;line-height:1.9}
+.opts.col{flex-direction:column}.opts.col .opt{text-align:left}
+.plan{padding-left:22px}.plan li{margin-bottom:8px}
+.stepname{font-size:14px;font-weight:700;color:var(--mute);margin:-12px 0 16px}
+.sumlist li{margin-bottom:8px;font-size:17px}
+.spk.sm{width:36px;height:36px}
+.chat{display:flex;flex-direction:column;gap:14px;padding-bottom:150px}
+.beat{display:flex;flex-direction:column;gap:10px;scroll-margin-top:12px}
+.tb{background:var(--panel);border:1px solid var(--line);border-radius:6px 20px 20px 20px;padding:16px 18px;max-width:760px}
+.tb h3{font-size:21px;margin:0 0 8px}.tb p{margin:0 0 10px}.tb p:last-child{margin-bottom:0}
+.tb.ans{border-left:4px solid var(--n)}
+.me{align-self:flex-end;background:var(--ink);color:var(--bg);border-radius:18px 18px 6px 18px;padding:10px 16px;max-width:85%}
+.me.inline{display:inline-block;margin:6px 0}
+.controw{display:flex;gap:8px;flex-wrap:wrap}
+.qh{font-size:13px;font-weight:700;color:var(--red);margin-bottom:4px}
+.qq{font-size:19px;font-weight:600;margin-bottom:12px}
+.fbk{margin-top:12px;border-radius:12px;padding:10px 14px;font-size:16px}
+.fbk.ok{background:color-mix(in srgb,var(--ok) 14%,transparent)}.fbk.ok b{color:var(--ok)}
+.fbk.no{background:color-mix(in srgb,var(--bad) 11%,transparent)}.fbk.no b{color:var(--bad)}
+.pics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.pic{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.pic .pi svg{width:56px;height:56px}.pic b{display:block;margin-top:4px}.pic .en{font-size:13px;color:var(--mute)}
+.npw{margin:12px 0}
+.np{display:flex;flex-wrap:wrap;gap:6px}
+.np span{display:inline-flex;flex-direction:column;align-items:center;padding:8px 14px;border-radius:12px;font-size:20px;font-weight:600;background:var(--bg);border:1px solid var(--line)}
+.np span small{font-size:11px;font-weight:600;color:var(--mute);font-family:"IBM Plex Sans Thai",sans-serif}
+.np .h{background:color-mix(in srgb,var(--n) 16%,var(--bg));color:var(--n);font-weight:800;border-color:transparent}
+.np .m{background:color-mix(in srgb,var(--a) 14%,var(--bg));color:var(--a);border-color:transparent}
+.np .o{border-style:dashed}
+.flip{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:10px 0;font-size:20px}
+.flip>div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.flip small{display:block;font-size:12px;color:var(--mute)}
+.flip .h1{color:var(--n);font-weight:800}.flip .m1{color:var(--a);font-weight:700}.flip .arr{border:0;background:none;font-size:24px;color:var(--mute)}
+.qline{font-size:19px;line-height:2;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin:8px 0}
+.spots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.spots>div{background:var(--bg);border-radius:12px;padding:10px;font-size:14px;border-top:4px solid var(--n)}
+.okc{color:var(--ok);font-weight:700}.noc{color:var(--bad);font-weight:700}
+.grow>div{padding:6px 12px;border-left:3px solid var(--line);margin-left:4px;font-size:18px}
+.grow>div:last-child{border-color:var(--red)}
+.grow b{color:var(--n)}
+.tapline{font-size:20px;line-height:2.1}
+.tapw.sel{background:color-mix(in srgb,var(--n) 22%,transparent);color:var(--n);font-weight:700}
+.tapw.miss{outline:2px dashed var(--ok)}
+.ozone{min-height:54px;border:2px dashed var(--line);border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px;font-size:19px}
+.ozone span{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-weight:600}
+.ozone.okz{border-color:var(--ok)}.ozone.noz{border-color:var(--bad)}
+.tyrow{display:flex;gap:8px}.tyrow input{flex:1}
+.gate{display:flex;gap:16px;align-items:center}
+.gate .gnum{font-size:40px;font-weight:800}
+.gate.pass{border-left:6px solid var(--ok)}.gate.fail{border-left:6px solid var(--gold)}
+.stagebar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:18px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:3}
+.sg{font-size:12px;color:var(--mute);text-align:center}
+.sg i{display:block;height:6px;border-radius:9px;background:var(--line);margin-bottom:4px}
+.sg.on{color:var(--ink);font-weight:700}.sg.on i{background:var(--red)}.sg.past i{background:var(--ink)}
+.askbar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px max(16px,4vw) calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line);z-index:6}
+.askbar input{flex:1;font:16px "IBM Plex Sans Thai",sans-serif;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px}
+@media(max-width:760px){.askbar{bottom:calc(62px + env(safe-area-inset-bottom,0px));padding-bottom:10px}.pics{grid-template-columns:repeat(2,minmax(0,1fr))}.sg span{font-size:10px}.spots{grid-template-columns:1fr}}
+/* vocab */
+.flash{max-width:560px;margin:0 auto;border-radius:22px;background:var(--panel);border:1px solid var(--line);padding:26px;display:flex;flex-direction:column;gap:12px;min-height:340px}
+.flash .word{font-size:clamp(36px,7vw,52px);font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}
+.spk{border:1.5px solid var(--line);background:var(--bg);border-radius:50%;width:44px;height:44px;display:grid;place-items:center}
+.ex mark{background:color-mix(in srgb,var(--gold) 45%,transparent);color:inherit;border-radius:4px;padding:0 2px}
+.prog{height:8px;background:var(--line);border-radius:9px;overflow:hidden;max-width:560px;margin:0 auto 14px}
+.prog i{display:block;height:100%;background:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.stat{background:var(--panel);border-radius:14px;padding:12px 14px}
+.stat .num{font-size:28px;font-weight:800}
+.stat small{color:var(--mute)}
+/* errors */
+.bar{display:grid;grid-template-columns:minmax(8em,13em) minmax(0,1fr) 2.5em;gap:10px;align-items:center;margin-bottom:8px;font-size:15px}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--red)}
+.bar b{text-align:right}
+.elog{border-top:1px solid var(--line);padding:12px 0}
+.elog .meta{font-size:13px;color:var(--mute)}
+.empty{color:var(--mute);padding:20px 0}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:sp 1s linear infinite;vertical-align:middle;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.pop{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.pop,.spin{animation:none}}
+@media(max-width:760px){
+.hero{grid-template-columns:1fr}
+.tabs{display:none}
+.tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+.tabbar .tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;padding:6px}
+.tabbar svg{width:22px;height:22px}
+.cmp{grid-template-columns:1fr}
+.steps .st span{display:none}
+.bar{grid-template-columns:minmax(0,9em) minmax(0,1fr) 2em}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand en"><i></i>Academic English Daily</div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+<main id="app"><div class="wrap sec">กำลังโหลด…</div></main>
+<nav class="tabbar" id="tabbar"></nav>
+<script>
+{
+// ---------- data ----------
+const TOPICS={env:"Environment",nrg:"Energy",eco:"Economy",edu:"Education",tec:"Technology",hea:"Health",gov:"Government & Policy",soc:"Society",urb:"Urbanisation",glo:"Globalisation",law:"Crime & Law",sci:"Science & Research"};
+const V=[
+["mitigate","v","บรรเทา ลดความรุนแรง","mitigate the effects of","Governments must act to mitigate the effects of climate change.","env"],
+["deforestation","n","การตัดไม้ทำลายป่า","large-scale deforestation","Large-scale deforestation threatens biodiversity in the Amazon.","env"],
+["biodiversity","n","ความหลากหลายทางชีวภาพ","protect biodiversity","Protecting biodiversity requires international cooperation.","env"],
+["sustainable","adj","ยั่งยืน","sustainable development","Sustainable development balances growth with environmental protection.","env"],
+["emissions","n","การปล่อยก๊าซ/มลพิษ","reduce carbon emissions","Many countries have pledged to reduce carbon emissions by 2050.","env"],
+["depletion","n","การร่อยหรอ หมดสิ้นไป","resource depletion","Resource depletion will intensify competition for water.","env"],
+["contaminate","v","ทำให้ปนเปื้อน","contaminate water supplies","Industrial waste can contaminate local water supplies.","env"],
+["degradation","n","ความเสื่อมโทรม","environmental degradation","Rapid industrialisation often leads to environmental degradation.","env"],
+["conservation","n","การอนุรักษ์","wildlife conservation","Wildlife conservation projects depend on stable funding.","env"],
+["irreversible","adj","ย้อนกลับไม่ได้","irreversible damage","Some scientists warn that the damage may be irreversible.","env"],
+["renewable","adj","หมุนเวียนได้","renewable energy sources","Renewable energy sources now supply a growing share of electricity.","nrg"],
+["fossil fuels","n","เชื้อเพลิงฟอสซิล","dependence on fossil fuels","Dependence on fossil fuels exposes economies to price shocks.","nrg"],
+["transition","n","การเปลี่ยนผ่าน","the energy transition","The energy transition will require massive investment in power grids.","nrg"],
+["generate","v","ผลิต (ไฟฟ้า/รายได้)","generate electricity","Wind farms generate electricity without direct emissions.","nrg"],
+["consumption","n","การบริโภค การใช้","energy consumption","Household energy consumption peaks during heatwaves.","nrg"],
+["efficiency","n","ประสิทธิภาพ","improve energy efficiency","Improving energy efficiency is the cheapest way to cut demand.","nrg"],
+["phase out","v","ค่อย ๆ ยกเลิก","phase out coal","Several European countries plan to phase out coal by 2030.","nrg"],
+["infrastructure","n","โครงสร้างพื้นฐาน","invest in infrastructure","Ageing infrastructure limits the expansion of solar power.","nrg"],
+["subsidy","n","เงินอุดหนุน","government subsidies","Government subsidies have made electric vehicles more affordable.","nrg"],
+["viable","adj","ใช้ได้จริง เป็นไปได้","a viable alternative","Hydrogen may become a viable alternative to natural gas.","nrg"],
+["fluctuate","v","ขึ้นลง ผันผวน","prices fluctuate","Oil prices fluctuated sharply throughout the decade.","eco"],
+["recession","n","ภาวะเศรษฐกิจถดถอย","enter a recession","The country entered a recession after two quarters of decline.","eco"],
+["inflation","n","เงินเฟ้อ","curb inflation","Central banks raised interest rates to curb inflation.","eco"],
+["revenue","n","รายได้ (รัฐ/องค์กร)","tax revenue","Higher tax revenue could fund better public services.","eco"],
+["disparity","n","ความเหลื่อมล้ำ","income disparity","Income disparity between regions continues to widen.","eco"],
+["incentive","n","สิ่งจูงใจ","tax incentives","Tax incentives encourage firms to invest in research.","eco"],
+["prosperity","n","ความมั่งคั่ง","economic prosperity","Trade has brought prosperity to many coastal cities.","eco"],
+["expenditure","n","รายจ่าย","public expenditure","Public expenditure on health has risen steadily.","eco"],
+["stagnate","v","หยุดนิ่ง ไม่เติบโต","wages stagnate","Real wages have stagnated despite rising productivity.","eco"],
+["allocate","v","จัดสรร","allocate resources","Governments must allocate resources more efficiently.","eco"],
+["curriculum","n","หลักสูตร","a broad curriculum","A broad curriculum prepares students for an uncertain job market.","edu"],
+["literacy","n","การอ่านออกเขียนได้","literacy rates","Literacy rates have improved dramatically in rural areas.","edu"],
+["tuition fees","n","ค่าเล่าเรียน","abolish tuition fees","Some argue that tuition fees deter students from poorer families.","edu"],
+["vocational","adj","ด้านวิชาชีพ","vocational training","Vocational training offers a practical route into employment.","edu"],
+["compulsory","adj","ภาคบังคับ","compulsory education","Compulsory education lasts until the age of sixteen in many countries.","edu"],
+["academic achievement","n","ผลสัมฤทธิ์ทางการเรียน","raise academic achievement","Smaller class sizes may raise academic achievement.","edu"],
+["cultivate","v","ปลูกฝัง บ่มเพาะ","cultivate critical thinking","Universities should cultivate critical thinking rather than memorisation.","edu"],
+["rote learning","n","การเรียนแบบท่องจำ","rely on rote learning","Exams that reward rote learning discourage creativity.","edu"],
+["equip","v","เตรียมให้มี (ทักษะ)","equip students with","Schools must equip students with digital skills.","edu"],
+["lifelong learning","n","การเรียนรู้ตลอดชีวิต","promote lifelong learning","Rapid technological change makes lifelong learning essential.","edu"],
+["automation","n","ระบบอัตโนมัติ","job losses due to automation","Automation may replace many routine office jobs.","tec"],
+["innovation","n","นวัตกรรม","drive innovation","Competition tends to drive innovation.","tec"],
+["obsolete","adj","ล้าสมัย","become obsolete","Many traditional skills have become obsolete.","tec"],
+["surveillance","n","การสอดแนม เฝ้าติดตาม","mass surveillance","Mass surveillance raises serious privacy concerns.","tec"],
+["breakthrough","n","การค้นพบครั้งสำคัญ","a major breakthrough","The vaccine was a major scientific breakthrough.","tec"],
+["digital divide","n","ความเหลื่อมล้ำทางดิจิทัล","bridge the digital divide","Cheap internet access can help bridge the digital divide.","tec"],
+["reliance","n","การพึ่งพา","reliance on technology","Excessive reliance on technology may weaken basic skills.","tec"],
+["disrupt","v","พลิกโฉม ทำให้ชะงัก","disrupt traditional industries","Online platforms have disrupted traditional retail.","tec"],
+["cutting-edge","adj","ล้ำสมัย","cutting-edge research","The university is known for cutting-edge research in robotics.","tec"],
+["exploit","v","ใช้ประโยชน์ (มักเชิงเอาเปรียบ)","exploit personal data","Some companies exploit personal data for profit.","tec"],
+["sedentary","adj","ที่นั่งอยู่กับที่มาก","a sedentary lifestyle","A sedentary lifestyle increases the risk of heart disease.","hea"],
+["obesity","n","โรคอ้วน","childhood obesity","Childhood obesity has doubled in some countries.","hea"],
+["life expectancy","n","อายุขัยเฉลี่ย","increase life expectancy","Better sanitation has increased life expectancy.","hea"],
+["preventive","adj","เชิงป้องกัน","preventive healthcare","Preventive healthcare reduces long-term costs.","hea"],
+["epidemic","n","โรคระบาด การแพร่ระบาด","an epidemic of","Officials warned of an epidemic of diabetes.","hea"],
+["well-being","n","สุขภาวะ","mental well-being","Green spaces contribute to mental well-being.","hea"],
+["nutritious","adj","มีคุณค่าทางโภชนาการ","nutritious meals","Schools should provide nutritious meals.","hea"],
+["detrimental","adj","เป็นผลเสีย","detrimental to health","Long working hours are detrimental to health.","hea"],
+["access to healthcare","n","การเข้าถึงบริการสุขภาพ","universal access to healthcare","Universal access to healthcare remains a distant goal.","hea"],
+["ageing population","n","สังคมสูงวัย","an ageing population","An ageing population places pressure on pension systems.","hea"],
+["legislation","n","กฎหมายที่ตราขึ้น","introduce legislation","The government introduced legislation to limit plastic use.","gov"],
+["implement","v","นำไปปฏิบัติ","implement a policy","The policy was implemented gradually over five years.","gov"],
+["regulate","v","ควบคุม กำกับ","strictly regulate","Governments should strictly regulate the sale of tobacco.","gov"],
+["enforce","v","บังคับใช้","enforce the law","Weak institutions struggle to enforce the law.","gov"],
+["accountability","n","ความรับผิดชอบที่ตรวจสอบได้","public accountability","Transparency improves public accountability.","gov"],
+["intervention","n","การแทรกแซง","state intervention","Some markets require state intervention to function fairly.","gov"],
+["prioritise","v","ให้ความสำคัญก่อน","prioritise public health","Governments must prioritise public health over short-term profit.","gov"],
+["fund","v","ให้ทุน","publicly funded","Publicly funded research benefits society as a whole.","gov"],
+["impose","v","กำหนด (ภาษี/ข้อจำกัด)","impose a tax on","Several cities impose a tax on sugary drinks.","gov"],
+["welfare","n","สวัสดิการ","the welfare system","The welfare system supports people who lose their jobs.","gov"],
+["inequality","n","ความไม่เท่าเทียม","social inequality","Social inequality can undermine trust in institutions.","soc"],
+["cohesion","n","ความเป็นอันหนึ่งอันเดียว","social cohesion","Community events strengthen social cohesion.","soc"],
+["marginalised","adj","ถูกผลักไปอยู่ชายขอบ","marginalised groups","Marginalised groups often lack political representation.","soc"],
+["discrimination","n","การเลือกปฏิบัติ","face discrimination","Many migrants face discrimination in the job market.","soc"],
+["diversity","n","ความหลากหลาย","cultural diversity","Cultural diversity can enrich urban life.","soc"],
+["norm","n","บรรทัดฐาน","social norms","Social norms around marriage have changed rapidly.","soc"],
+["integrate","v","ผสานเข้ากับ","integrate into society","Language classes help immigrants integrate into society.","soc"],
+["alienation","n","ความรู้สึกแปลกแยก","a sense of alienation","Long hours online may create a sense of alienation.","soc"],
+["vulnerable","adj","เปราะบาง","vulnerable groups","Elderly people are especially vulnerable during heatwaves.","soc"],
+["mobility","n","การเลื่อนสถานะ การเคลื่อนย้าย","social mobility","Education is a major driver of social mobility.","soc"],
+["urbanisation","n","การขยายตัวของความเป็นเมือง","rapid urbanisation","Rapid urbanisation has put pressure on housing.","urb"],
+["congestion","n","ความแออัด (การจราจร)","traffic congestion","Congestion charges have reduced traffic in central London.","urb"],
+["sprawl","n","การขยายตัวของเมืองแบบไร้ระเบียบ","urban sprawl","Urban sprawl increases dependence on cars.","urb"],
+["overcrowding","n","ความแออัดยัดเยียด","overcrowding in cities","Overcrowding worsens the spread of disease.","urb"],
+["amenities","n","สิ่งอำนวยความสะดวก","local amenities","New housing must include local amenities such as schools.","urb"],
+["affordable housing","n","ที่อยู่อาศัยราคาเอื้อมถึง","a shortage of affordable housing","There is a severe shortage of affordable housing in major cities.","urb"],
+["commute","v","เดินทางไป-กลับที่ทำงาน","commute long distances","Many workers commute long distances every day.","urb"],
+["rural","adj","ชนบท","rural areas","Young people continue to leave rural areas.","urb"],
+["pedestrianise","v","ทำเป็นถนนคนเดิน","pedestrianise the city centre","Several cities have pedestrianised their historic centres.","urb"],
+["public transport","n","ขนส่งสาธารณะ","invest in public transport","Investing in public transport reduces emissions.","urb"],
+["multinational","adj","ข้ามชาติ","multinational corporations","Multinational corporations dominate global trade.","glo"],
+["interdependence","n","การพึ่งพาซึ่งกันและกัน","economic interdependence","Economic interdependence can reduce the risk of conflict.","glo"],
+["outsource","v","จ้างภายนอก","outsource production","Many firms outsource production to lower-cost countries.","glo"],
+["homogenisation","n","การกลืนให้เหมือนกัน","cultural homogenisation","Critics fear the cultural homogenisation caused by global brands.","glo"],
+["tariff","n","ภาษีนำเข้า","impose tariffs","Imposing tariffs can protect domestic industries.","glo"],
+["migration","n","การย้ายถิ่น","labour migration","Labour migration fills gaps in ageing economies.","glo"],
+["exacerbate","v","ทำให้แย่ลง","exacerbate inequality","Globalisation may exacerbate inequality within countries.","glo"],
+["integration","n","การรวมตัว การบูรณาการ","regional integration","Regional integration has boosted trade within ASEAN.","glo"],
+["exploitation","n","การเอารัดเอาเปรียบ","labour exploitation","Supply chains must be monitored for labour exploitation.","glo"],
+["cross-border","adj","ข้ามพรมแดน","cross-border trade","Digital platforms have made cross-border trade easier.","glo"],
+["deterrent","n","สิ่งที่ยับยั้ง","an effective deterrent","Harsh sentences are not always an effective deterrent.","law"],
+["rehabilitation","n","การฟื้นฟู (ผู้กระทำผิด)","offender rehabilitation","Rehabilitation programmes reduce reoffending.","law"],
+["offender","n","ผู้กระทำผิด","young offenders","Young offenders need education rather than prison.","law"],
+["juvenile","adj","เกี่ยวกับเยาวชน","juvenile crime","Juvenile crime is often linked to poverty.","law"],
+["custodial sentence","n","โทษจำคุก","a custodial sentence","Judges are reluctant to impose custodial sentences for minor offences.","law"],
+["reoffend","v","กระทำผิดซ้ำ","likely to reoffend","Prisoners without support are more likely to reoffend.","law"],
+["prosecute","v","ดำเนินคดี","be prosecuted for","Companies can be prosecuted for illegal dumping.","law"],
+["violation","n","การละเมิด","human rights violations","The report documented human rights violations.","law"],
+["underlying cause","n","ต้นเหตุที่แท้จริง","address the underlying causes","Policing alone cannot address the underlying causes of crime.","law"],
+["law-abiding","adj","เคารพกฎหมาย","law-abiding citizens","Most law-abiding citizens support stricter gun laws.","law"],
+["hypothesis","n","สมมติฐาน","test a hypothesis","The study was designed to test this hypothesis.","sci"],
+["empirical","adj","เชิงประจักษ์","empirical evidence","There is little empirical evidence for this claim.","sci"],
+["correlation","n","ความสัมพันธ์เชิงสถิติ","a strong correlation between","There is a strong correlation between income and health.","sci"],
+["findings","n","ผลการวิจัย","research findings","These findings suggest that sleep affects memory.","sci"],
+["conduct","v","ดำเนินการ (วิจัย/สำรวจ)","conduct research","Researchers conducted a survey of 2,000 adults.","sci"],
+["ethical","adj","เชิงจริยธรรม","ethical concerns","Genetic editing raises serious ethical concerns.","sci"],
+["indicate","v","บ่งชี้","the data indicate that","The data indicate that emissions peaked in 2019.","sci"],
+["substantial","adj","มาก อย่างมีนัย","a substantial increase","There was a substantial increase in research funding.","sci"],
+["undermine","v","บั่นทอน","undermine public trust","False claims can undermine public trust in science.","sci"],
+["facilitate","v","ช่วยให้เกิดง่ายขึ้น","facilitate cooperation","Open data facilitates cooperation between laboratories.","sci"]
+].map(a=>({w:a[0],p:a[1],th:a[2],c:a[3],ex:a[4],t:a[5]}));
+// interleave topics so each day mixes categories
+const ORDER=(()=>{const by={};V.forEach((x,i)=>(by[x.t]=by[x.t]||[]).push(i));const keys=Object.keys(by),out=[];for(let r=0;r<10;r++)keys.forEach(k=>{if(by[k][r]!=null)out.push(by[k][r])});return out})();
+const NEW_PER_DAY=8, IV=[0,1,3,7,14,30];
+
+const CURR=[
+{m:"Module 1 — Sentence Foundations",wk:"สัปดาห์ 1–5",weeks:[
+ ["สัปดาห์ 1 · ชนิดของคำ",[["1.1","Noun & Noun Phrase"],["1.2","Verb & Verb to be"],["1.3","Adjective + ตำแหน่ง"],["1.4","Adverb"],["1.5","Word Family"]]],
+ ["สัปดาห์ 2 · ประโยคพื้นฐาน",[["2.1","ประโยค = Subject + Verb"],["2.2","Singular & Plural: มองเป็นกี่หน่วย"],["2.3","Countable / Uncountable + every / each"],["2.4","Subject–Verb Agreement"],["2.5","ประธานยาว: หา Head Noun"]]],
+ ["สัปดาห์ 3 · Verb ให้ถูกรูป",[["3.1","รูป Verb + Irregular Verbs"],["3.2","Verb หลัง Modal และ to"],["3.3","be + V3 / be + V-ing"],["3.4","SV / SVO / SVC"],["3.5","ทบทวน + ย่อหน้าสั้น"]]],
+ ["สัปดาห์ 4 · เชื่อมความคิด",[["4.1","Compound: and / but / so"],["4.2","ตัดประโยค + however / therefore"],["4.3","Complex: because / although / if"],["4.4","Relative Clauses"],["4.5","เลิกลิสต์แบบไทย: such as / including"]]],
+ ["สัปดาห์ 5 · จากประโยคสู่ย่อหน้า",[["5.1","Sentence Variety"],["5.2","Topic Sentence + ตอบโจทย์ตรง ๆ"],["5.3","ย่อหน้า + Checklist"],["5.4","Self-editing"],["5.5","สอบ Module 1"]]]]},
+{m:"Module 2A — Core Grammar",wk:"สัปดาห์ 6–9",weeks:[
+ ["สัปดาห์ 6 · Tenses",[["6.1","Present Simple vs Continuous"],["6.2","Past Simple vs Continuous"],["6.3","Present Perfect vs Past Simple"],["6.4","Perfect Continuous + Past Perfect"],["6.5","Future Forms"]]],
+ ["สัปดาห์ 7 · คำนามและตัวกำหนด",[["7.1","Countable / Uncountable เชิงลึก"],["7.2","a / an"],["7.3","the vs ไม่มี article"],["7.4","Quantifiers"],["7.5","Pronouns & Reference"]]],
+ ["สัปดาห์ 8 · Verb ขั้นสูง",[["8.1","Passive ทุก Tense"],["8.2","Modals: obligation, possibility"],["8.3","Modals อดีต"],["8.4","Gerund vs Infinitive"],["8.5","Causatives"]]],
+ ["สัปดาห์ 9 · คำขยายและเงื่อนไข",[["9.1","Adjective vs Adverb ขั้นสูง"],["9.2","Comparatives & Superlatives"],["9.3","Prepositions"],["9.4","Conditionals 0–2"],["9.5","Conditionals 3 + Mixed"]]]]},
+{m:"Module 2B — Advanced Grammar",wk:"สัปดาห์ 10–11",weeks:[
+ ["สัปดาห์ 10 · Clause ขั้นสูง",[["10.1","Noun Clauses"],["10.2","Reported Speech"],["10.3","Relative Clauses ขั้นสูง"],["10.4","Participle Clauses"],["10.5","Concession, Purpose, Result"]]],
+ ["สัปดาห์ 11 · โครงสร้างระดับเทพ",[["11.1","Parallel Structure"],["11.2","Nominalisation"],["11.3","Inversion + Cleft"],["11.4","Subjunctive, wish"],["11.5","Dangling Modifiers + Mastery Test"]]]]},
+{m:"Module 3 — Paragraph & Essay",wk:"สัปดาห์ 12–15",weeks:[["สัปดาห์ 12–15",[["12","Thesis Statement"],["13","Topic Sentence + โครงย่อหน้า"],["14","Evidence & Analysis"],["15","Cohesion + Essay เต็ม"]]]]},
+{m:"Module 4 — Academic Expression",wk:"สัปดาห์ 16–17",weeks:[["สัปดาห์ 16–17",[["16","Collocations + Paraphrasing"],["17","Conciseness, Hedging, Editing"]]]]},
+{m:"Module 5 — IELTS Application",wk:"สัปดาห์ 18–19",weeks:[["สัปดาห์ 18–19",[["18","Task 1 + Speaking"],["19","Task 2 จับเวลา + Mock Test"]]]]}];
+const CATS=["Noun Phrase","Word Form","Subject–Verb Agreement","Verb Form","Tense","Articles","Countable/Uncountable","Sentence Structure","Missing Verb (be)","Prepositions","Vocabulary","Collocation","Spelling","Punctuation"];
+const SEED_ERR=[
+["Sentence Structure","Every air we breathe.","ประโยคไม่มี Verb หลัก จึงไม่ครบประโยค"],
+["Subject–Verb Agreement","every business need","every + นามเอกพจน์ ต้องใช้ Verb เติม s: needs"],
+["Subject–Verb Agreement","economic growth are","growth เป็นนามนับไม่ได้ = เอกพจน์ ต้องใช้ is"],
+["Verb Form","need to be cultivate","be + V3 สำหรับ passive: cultivated"],
+["Verb Form","we can seen","หลัง can ต้องใช้ Verb ช่องหนึ่ง: see"],
+["Missing Verb (be)","That why","ขาด is: That is why / That's why"],
+["Word Form","Environmental has been 1 factors","ต้องใช้คำนาม The environment ไม่ใช่คุณศัพท์"],
+["Word Form","proceed food","อาหารแปรรูป = processed food"]];
+const FALLBACK_DRILL=[
+{wrong:"Every business need to consider its environmental impact.",answer:"Every business needs to consider its environmental impact.",cat:"Subject–Verb Agreement",why:"every + นามเอกพจน์ → Verb เติม s"},
+{wrong:"Economic growth are closely tied to the environment.",answer:"Economic growth is closely tied to the environment.",cat:"Subject–Verb Agreement",why:"growth นับไม่ได้ = เอกพจน์ → is"},
+{wrong:"Raw materials need to be cultivate carefully.",answer:"Raw materials need to be cultivated carefully.",cat:"Verb Form",why:"be + V3 (passive)"},
+{wrong:"We can seen that these issues are connected.",answer:"We can see that these issues are connected.",cat:"Verb Form",why:"หลัง can ใช้ Verb ช่องหนึ่ง"},
+{wrong:"That why the government must act now.",answer:"That is why the government must act now.",cat:"Missing Verb (be)",why:"ภาษาไทยไม่ต้องมี 'เป็น' แต่ภาษาอังกฤษต้องมี is"}];
+
+// ---------- state ----------
+const iso=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+const TODAY=()=>iso(new Date());
+const addDays=(s,n)=>{const [y,m,d]=s.split("-").map(Number);return iso(new Date(y,m-1,d+n))};
+const diff=(a,b)=>{const [y1,m1,d1]=a.split("-").map(Number),[y2,m2,d2]=b.split("-").map(Number);return Math.round((new Date(y2,m2-1,d2)-new Date(y1,m1-1,d1))/864e5)};
+const fresh=()=>({v:1,start:TODAY(),days:{},lessons:{},vocab:{},newLog:{},errors:SEED_ERR.map(e=>({d:TODAY(),cat:e[0],quote:e[1],why:e[2],src:"Diagnostic"}))});
+let S=fresh(), db=null, ref=null, saving=false, again=false, tts=null, sample=null;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const day=(d=TODAY())=>S.days[d]||(S.days[d]={lesson:false,vocab:false,errors:false,steps:0});
+async function persist(){
+  const json=JSON.stringify(S,(k,v)=>k==="ui"||k==="id"?undefined:v);
+  try{localStorage.setItem("aed-state",json)}catch(e){}
+  if(!ref)return; if(saving){again=true;return}
+  saving=true; try{await ref.set(JSON.parse(json))}catch(e){} saving=false;
+  if(again){again=false;persist()}
+}
+let tmr=null; const save=()=>{clearTimeout(tmr);tmr=setTimeout(persist,500)};
+try{const l=localStorage.getItem("aed-state");if(l)S=Object.assign(fresh(),JSON.parse(l))}catch(e){}
+
+// ---------- helpers ----------
+const done=d=>{const x=S.days[d];return !!(x&&x.lesson&&x.vocab&&x.errors)};
+function streak(){let n=0,d=TODAY();if(!done(d))d=addDays(d,-1);while(done(d)){n++;d=addDays(d,-1)}return n}
+function best(){let b=0,c=0;for(let i=0;i<=diff(S.start,TODAY());i++){if(done(addDays(S.start,i))){c++;b=Math.max(b,c)}else c=0}return b}
+const dayNo=()=>diff(S.start,TODAY())+1;
+const weekNo=()=>Math.min(19,Math.floor((dayNo()-1)/7)+1);
+function vocabQueue(){
+  const t=TODAY(),due=[];
+  for(const k in S.vocab){if(S.vocab[k].due<=t)due.push(+k)}
+  const introduced=S.newLog[t]||0, room=Math.max(0,NEW_PER_DAY-introduced);
+  const fresh=ORDER.filter(i=>!S.vocab[i]).slice(0,room);
+  return {due,fresh};
+}
+const learned=()=>Object.values(S.vocab).filter(x=>x.box>=3).length;
+const seen=()=>Object.keys(S.vocab).length;
+const ICON={
+ today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c2 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-4 2-5 0 2 1 3 2 3 0-3-1-5 1-8z"/></svg>',
+ path:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 12h16M4 19h10"/></svg>',
+ vocab:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5"/></svg>',
+ errors:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>',
+ spk:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
+ tick:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>'};
+const NAV=[["today","วันนี้"],["path","เส้นทาง"],["vocab","ศัพท์"],["errors","Error Log"]];
+function say(text){if(!tts)return;tts.speak(text,{language:"en",rate:.95}).catch(()=>{})}
+
+// ---------- router ----------
+const app=document.getElementById("app");
+let view="today", L=null, VS=null, DR=null;
+function go(v){view=v;if(location.hash!=="#"+v)history.replaceState(null,"","#"+v);render();window.scrollTo(0,0)}
+function nav(){
+  const h=NAV.map(([k,t])=>`<button class="tab" data-go="${k}" ${view===k||(view==="lesson"&&k==="path")||(view==="drill"&&k==="today")?'aria-current="page"':""}>${ICON[k]}<span>${t}</span></button>`).join("");
+  document.getElementById("tabbar").innerHTML=h;
+  document.getElementById("tabs").innerHTML=NAV.map(([k,t])=>`<button class="tab" data-go="${k}" ${view===k?'aria-current="page"':""}>${t}</button>`).join("");
+}
+function render(){nav();({today:vToday,path:vPath,vocab:vVocab,errors:vErrors,lesson:vLesson,drill:vDrill}[view]||vToday)()}
+
+// ---------- today ----------
+function vToday(){
+  const t=TODAY(),dd=day(t),st=streak(),q=vocabQueue(),nl=nextLesson();
+  const cells=[];for(let i=0;i<133;i++){const d=addDays(S.start,i),x=S.days[d];let c="cell";if(d>t)c+=" fut";else if(done(d))c+=" done";else if(x&&(x.lesson||x.vocab||x.errors))c+=" part";if(d===t)c+=" today";cells.push(`<i class="${c}" title="${d}"></i>`)}
+  const wk=weekNo(), wkInfo=findWeek(wk);
+  const tasks=[
+   {k:"lesson",on:dd.lesson,h:nl?"บทเรียน "+nl:"ทบทวนบทเรียน",p:nl?lessonTitle(nl)+" · เรียนกับติวเตอร์ให้ผ่าน 2 ด่านวันนี้ หรือจบบท":"เรียนบทล่าสุดซ้ำกับติวเตอร์ ระหว่างรอบทถัดไป",b:dd.lesson?"เรียนต่อ":"เริ่มเรียน",act:"lesson"},
+   {k:"vocab",on:dd.vocab,h:"ศัพท์ IELTS",p:dd.vocab?"ทบทวนครบแล้ววันนี้":`คำใหม่ ${q.fresh.length} คำ · ทบทวน ${q.due.length} คำ · คละ 12 หมวด`,b:dd.vocab?"ฝึกเพิ่ม":"เริ่มท่อง",act:"vocab"},
+   {k:"errors",on:dd.errors,h:"Error Drill",p:"แก้ประโยคผิด 5 ข้อ จากจุดอ่อนใน Error Log ของมึง",b:dd.errors?"ทำอีกชุด":"เริ่มแก้",act:"drill"}];
+  const nDone=tasks.filter(x=>x.on).length;
+  app.innerHTML=`
+  <section class="band"><div class="wrap hero">
+    <div>
+      <div class="k">วันที่ ${Math.min(dayNo(),133)} จาก 133 · สัปดาห์ ${wk}</div>
+      <div class="streak"><svg class="flame ${done(t)?"pop":""}" viewBox="0 0 40 52"><path d="M20 2c4 8 16 14 16 30a16 16 0 0 1-32 0c0-7 3-12 7-15 0 6 3 9 6 9 0-9-4-15 3-24z" fill="${st?"#ffc21a":"rgba(255,255,255,.35)"}"/><path d="M20 26c3 4 7 6 7 13a7 7 0 0 1-14 0c0-4 3-6 4-8 1 3 2 3 3 3 0-3 0-5 0-8z" fill="${st?"#fff3c4":"rgba(255,255,255,.2)"}"/></svg><div class="num">${st}</div><span>วันติด</span></div>
+      <div>${done(t)?"วันนี้ครบแล้ว เก่งมาก กลับมาพรุ่งนี้":`วันนี้ทำแล้ว ${nDone}/3 งาน ${st&&!done(t)?"· อย่าให้ Streak ขาด":""}`}</div>
+      <div class="k" style="margin-top:6px">สถิติสูงสุด ${best()} วัน</div>
+    </div>
+    <div><div class="grid" aria-label="ปฏิทิน 19 สัปดาห์">${cells.join("")}</div>
+    <div class="gridcap"><span>สัปดาห์ 1</span><span>แต่ละช่อง = 1 วัน · สีทอง = ครบ 3 งาน</span><span>19</span></div></div>
+  </div></section>
+  <section class="wrap sec"><h2>งานวันนี้</h2><div class="cards">
+   ${tasks.map((x,i)=>`<div class="card"><div class="cardhead"><span class="check ${x.on?"on":""}">${x.on?ICON.tick:i+1}</span><h3>${x.h}</h3></div><p>${esc(x.p)}</p><div class="row"><span class="pill ${x.on?"ok":""}">${x.on?"เสร็จแล้ว":"ยังไม่ทำ"}</span><button class="btn ${x.on?"ghost":"red"}" data-act="${x.act}">${x.b}</button></div></div>`).join("")}
+  </div></section>
+  <section class="wrap" style="padding-bottom:32px"><div class="week">สัปดาห์นี้: <b>${esc(wkInfo)}</b><br>คำที่ท่องไปแล้ว ${seen()} คำ · จำได้แน่น ${learned()} คำ · Error ที่บันทึก ${S.errors.length} รายการ</div></section>`;
+}
+function findWeek(w){let n=0;for(const m of CURR)for(const wk of m.weeks){const span=m.weeks.length===1?(m.wk.match(/\d+/g)||[]).map(Number):null;if(span&&span.length===2){if(w>=span[0]&&w<=span[1])return wk[0];continue}n++;if(n===w)return wk[0]}return ""}
+function lessonTitle(id){for(const m of CURR)for(const w of m.weeks)for(const l of w[1])if(l[0]===id)return l[1];return ""}
+
+// ---------- path ----------
+function vPath(){
+  app.innerHTML=`<section class="wrap sec"><h2>เส้นทาง 19 สัปดาห์</h2><p class="lead">ทุกบทเรียนกับติวเตอร์: สอนทีละนิด ถาม รอมึงตอบ แต่ละด่านต้องผ่านก่อนไปต่อ ถ้ายังไม่แน่นจะได้คำอธิบายอีกมุมและแบบฝึกเพิ่ม บทถัดไปเปิดเมื่อจบบทก่อนหน้า บทที่ยังขึ้นว่า "รอสร้าง" ให้บอก Claude ว่า "สร้างบทต่อไป"</p>
+  ${CURR.map((m,mi)=>`<details class="mod" ${mi===0?"open":""}><summary><div><h3>${m.m}</h3><small>${m.wk}</small></div><span>›</span></summary>
+   ${m.weeks.map(w=>`<div class="les wk">${esc(w[0])}</div>`+w[1].map(l=>{const s=S.lessons[l[0]]||{},b=BUILT.includes(l[0]);const pill=s.done?`<span class="pill ok">ผ่านแล้ว</span>`:b?(unlocked(l[0])?`<button class="btn red" data-lesson="${l[0]}">${s.p?"เรียนต่อ":"เริ่ม"}</button>`:`<span class="pill">ผ่านบทก่อนหน้าก่อน</span>`):`<span class="pill">รอสร้าง</span>`;return `<div class="les"><span class="id en">${l[0]}</span><span>${esc(l[1])}</span>${s.done?`<button class="btn ghost" data-lesson="${l[0]}">เปิดดู</button>`:pill}</div>`}).join("")).join("")}
+  </details>`).join("")}</section>`;
+}
+
+// ---------- tutor lessons (chat style: teach a little, ask, wait, react; gates per stage) ----------
+const LBL={N:"Noun",V:"Verb",A:"Adj",D:"Adv",S:"Subject",O:"Object",X:""};
+const P=s=>esc(s).replace(/\[([NVADSOX]):([^\]]+)\]/g,(m,c,w)=>`<span class="hl ${c}">${w}<small>${LBL[c]}</small></span>`);
+const IC={
+ person:'<svg viewBox="0 0 48 48"><circle cx="24" cy="15" r="8" fill="var(--n)"/><path d="M8 44c0-10 7-16 16-16s16 6 16 16z" fill="var(--n)" opacity=".75"/></svg>',
+ box:'<svg viewBox="0 0 48 48"><path d="M24 6 42 15v20L24 44 6 35V15z" fill="#d9b382"/><path d="M24 24 42 15v20L24 44z" fill="#c49a66"/><path d="M24 6 42 15 24 24 6 15z" fill="#ecd0a4"/></svg>',
+ city:'<svg viewBox="0 0 48 48"><rect x="5" y="20" width="15" height="24" rx="1" fill="var(--a)"/><rect x="22" y="8" width="21" height="36" rx="1" fill="var(--a)" opacity=".7"/><g fill="#fff" opacity=".85"><rect x="9" y="25" width="3" height="3"/><rect x="14" y="25" width="3" height="3"/><rect x="9" y="32" width="3" height="3"/><rect x="14" y="32" width="3" height="3"/><rect x="26" y="13" width="4" height="4"/><rect x="34" y="13" width="4" height="4"/><rect x="26" y="21" width="4" height="4"/><rect x="34" y="21" width="4" height="4"/><rect x="26" y="29" width="4" height="4"/><rect x="34" y="29" width="4" height="4"/></g></svg>',
+ idea:'<svg viewBox="0 0 48 48"><circle cx="24" cy="20" r="13" fill="var(--gold)"/><path d="M19 30h10v6H19z" fill="#e0a800"/><rect x="18" y="37" width="12" height="5" rx="2" fill="var(--mute)"/><path d="M24 12v8M20 16h8" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".8"/></svg>'};
+const pics=items=>`<div class="pics">${items.map(i=>`<div class="pic"><div class="pi">${IC[i[0]]}</div><b>${i[1]}</b><div class="en">${i[2]}</div></div>`).join("")}</div>`;
+const np=(parts,th)=>`<div class="npw"><div class="np en">${parts.map(p=>`<span class="${p[1]}">${p[0]}<small>${{h:"คำหลัก",m:"คำขยาย",d:"คำนำหน้า",o:""}[p[1]]}</small></span>`).join("")}</div>${th?`<div class="fb">${th}</div>`:""}</div>`;
+const tbl=(head,rows)=>`<div class="tbl"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const line=(s,cls)=>`<div class="qline en ${cls||""}">${s}</div>`;
+
+const TUTOR={"1.1":{cat:"Noun Phrase",title:"Noun & Noun Phrase",
+ stages:{A:"รู้จัก Noun",B:"หา Noun",C:"Adj + Noun",D:"Noun + Noun",E:"of",F:"รวมร่าง",W:"เขียน"},
+ beats:[
+ {t:"say",st:"A",h:`<h3>บทนี้เรียนเรื่องเดียว: Noun (คำนาม)</h3><p>ยังไม่ต้องสนใจ Verb หรือ Tense นะ วันนี้เราจะทำให้มึงมอง Noun ออกทันที แล้วค่อยเอา Noun มาต่อกันเป็นกลุ่มคำแบบที่งานวิชาการใช้</p>`},
+ {t:"say",st:"A",h:`<h3>1. Noun คือ "ชื่อ" ของอะไรก็ได้</h3><p>ลองนึกภาพว่าทุกอย่างรอบตัวมึงมีป้ายชื่อติดอยู่ ป้ายชื่อพวกนั้นคือ Noun มี 4 กลุ่ม:</p>${pics([["person","คน","student, government"],["box","สิ่งของ","car, energy, water"],["city","สถานที่","city, school, Thailand"],["idea","ความคิด / จับต้องไม่ได้","growth, education, pollution"]])}<p>กลุ่มที่ 4 สำคัญที่สุดสำหรับ IELTS เพราะงานเขียนวิชาการเต็มไปด้วยคำนามที่จับต้องไม่ได้ เช่น <b class="en">development, inequality, investment</b></p>`},
+ {t:"ask",st:"A",q:"คำไหนเป็น Noun?",o:["grow","growth","quickly"],a:1,ok:"ถูก growth = การเติบโต เป็น \"สิ่ง\" ที่เราพูดถึงได้",no:"growth คือ Noun (การเติบโต) ส่วน grow เป็น Verb (เติบโต) และ quickly เป็นคำขยาย"},
+ {t:"ask",st:"A",q:"education อยู่กลุ่มไหน?",o:["คน","สถานที่","ความคิด / จับต้องไม่ได้"],a:2,ok:"ใช่ การศึกษาจับต้องไม่ได้ แต่ก็ยังเป็น Noun",no:"education (การศึกษา) จับต้องไม่ได้ อยู่กลุ่มที่ 4 แต่ยังเป็น Noun"},
+ {t:"say",st:"A",h:`<h3>2. วิธีเช็กเร็ว ๆ: แปลเป็นไทยดู</h3><p>ถ้าแปลเป็นไทยแล้วได้ <b>"การ…"</b> หรือ <b>"ความ…"</b> หรือเป็น<b>ชื่อของสิ่งหนึ่ง</b> ส่วนใหญ่คือ Noun ถ้าแปลแล้วเป็น<b>การกระทำ</b> (ทำ…) หรือ<b>ลักษณะ</b> (…มาก, …ดี) ไม่ใช่ Noun</p>${tbl(["คำ","แปล","Noun?"],[[`<span class="en">growth</span>`,"<b>การ</b>เติบโต",`<span class="okc">✓ Noun</span>`],[`<span class="en">grow</span>`,"เติบโต (ทำ)",`<span class="noc">✗</span>`],[`<span class="en">importance</span>`,"<b>ความ</b>สำคัญ",`<span class="okc">✓ Noun</span>`],[`<span class="en">important</span>`,"สำคัญ (ลักษณะ)",`<span class="noc">✗</span>`],[`<span class="en">pollution</span>`,"มลพิษ (ชื่อสิ่ง)",`<span class="okc">✓ Noun</span>`],[`<span class="en">pollute</span>`,"ทำให้สกปรก (ทำ)",`<span class="noc">✗</span>`]])}`},
+ {t:"ask",st:"A",q:"ข้อไหนเป็น Noun? (ลองแปลเป็นไทย)",o:["protect","protection"],a:1,ok:"ถูก protection = การปกป้อง ได้คำว่า \"การ\" = Noun",no:"protection = การปกป้อง (Noun) ส่วน protect = ปกป้อง เป็นการกระทำ (Verb)"},
+ {t:"say",st:"A",h:`<h3>3. ดูหางคำ</h3><p>คำนามหลายคำมี "หาง" บอกตัวตน เห็นหางพวกนี้ ให้เดาไว้ก่อนเลยว่าเป็น Noun</p>${tbl(["หาง","จาก","กลายเป็น Noun"],[["-tion","pollute","pollu<b>tion</b>"],["-ment","invest","invest<b>ment</b>"],["-ity","equal","equal<b>ity</b>"],["-ness","aware","aware<b>ness</b>"],["-ance / -ence","depend","depend<b>ence</b>"],["-er / -or (คน)","teach","teach<b>er</b>"]].map(r=>[`<span class="en">${r[0]}</span>`,`<span class="en">${r[1]}</span>`,`<span class="en">${r[2]}</span>`]))}`},
+ {t:"ask",st:"A",q:"คำไหนเป็น Noun?",o:["important","importance"],a:1,ok:"ใช่ -ance คือหางของ Noun",no:"importance (ความสำคัญ) มีหาง -ance = Noun ส่วน important เป็นคุณศัพท์"},
+ {t:"type",st:"A",q:"invest (ลงทุน) → Noun คือคำว่าอะไร?",acc:["investment"],ok:"ถูก investment = การลงทุน",no:"คำตอบคือ investment (เติม -ment)"},
+ {t:"type",st:"A",q:"develop (พัฒนา) → Noun คือ?",acc:["development"],ok:"เยี่ยม development ใช้บ่อยมากใน IELTS",no:"คำตอบคือ development"},
+ {t:"type",st:"A",q:"equal (เท่าเทียม) → Noun คือ?",acc:["equality"],ok:"ถูก equality = ความเท่าเทียม",no:"คำตอบคือ equality (เติม -ity)"},
+ {t:"gate",st:"A",need:5},
+ {t:"say",st:"B",h:`<h3>4. หา Noun ในประโยคจริง</h3><p>Noun ชอบอยู่ 3 ตำแหน่ง จำเป็นภาพนี้:</p><div class="spots"><div><b>① ต้นประโยค</b><br>ก่อน Verb</div><div><b>② หลัง Verb</b><br>สิ่งที่ถูกกระทำ</div><div><b>③ หลัง in / of / for / on</b></div></div>${line(P("[N:Pollution] damages [N:health] in [N:cities]."))}<p class="fb">① Pollution · ② health · ③ cities</p>`},
+ {t:"say",st:"B",h:`<p>อีก 2 ตัวอย่าง ดูว่าคำที่ไม่ใช่ Noun (เช่น <span class="en">invest, rural, many</span>) ไม่ได้ถูกระบายสี</p>${line(P("[N:Governments] invest in [N:education]."))}${line(P("Many [N:students] live in rural [N:areas]."))}<p>ทีนี้ตามึงลองบ้าง แตะ<b>ทุกคำที่เป็น Noun</b> แล้วกดตรวจ</p>`},
+ {t:"tap",st:"B",s:"Tourism creates jobs in rural areas.",a:[0,2,5],ok:"ครบ Tourism · jobs · areas (rural เป็นคำขยาย)",no:"Noun คือ Tourism, jobs, areas · rural เป็นคุณศัพท์ที่ขยาย areas"},
+ {t:"tap",st:"B",s:"The cost of housing is rising.",a:[1,3],ok:"ถูก cost กับ housing",no:"Noun คือ cost และ housing · The ไม่ใช่ Noun (เดี๋ยวเรียนในด่านถัดไป) และ is rising เป็น Verb"},
+ {t:"tap",st:"B",s:"Pollution affects children and older people.",a:[0,2,5],ok:"ครบ 3 ตัว",no:"Noun คือ Pollution, children, people"},
+ {t:"tap",st:"B",s:"The government supports small businesses.",a:[1,4],ok:"ถูก government และ businesses",no:"Noun คือ government กับ businesses · small เป็นคำขยาย"},
+ {t:"tap",st:"B",s:"Investment in technology improves productivity.",a:[0,2,4],ok:"เก่ง ดูหาง -ment, -ity ช่วยได้เลย",no:"Noun คือ Investment, technology, productivity"},
+ {t:"gate",st:"B",need:4},
+ {id:"art1",t:"say",st:"C",h:`<h3>5. คำนำหน้า a / an / the (แบบเบื้องต้น)</h3><p>ก่อนประกอบกลุ่มคำนาม ต้องรู้จักคำเล็ก ๆ 3 คำที่ชอบมาอยู่<b>หน้าสุด</b>ของ Noun ก่อน:</p>${tbl(["คำ","ความหมายคร่าว ๆ","ตัวอย่าง"],[[`<span class="en"><b>a</b></span>`,"หนึ่ง… (อันไหนก็ได้)",`<span class="en">a city · a problem</span>`],[`<span class="en"><b>an</b></span>`,"เหมือน a แต่ใช้หน้าคำที่<b>ออกเสียงสระ</b> (a, e, i, o, u)",`<span class="en">an issue · an economy</span>`],[`<span class="en"><b>the</b></span>`,"ตัว<b>นั้น</b> ที่รู้กันอยู่แล้วว่าตัวไหน",`<span class="en">the government · the city</span>`]])}<p>ถ้าเป็น<b>หลายอันแบบทั่วไป</b> ไม่ต้องมีคำนำหน้าเลย: <span class="en">Cities are growing. · Students need support.</span></p><p class="fb">กฎละเอียดว่าเมื่อไหร่ใช้ a / the / ไม่ใช้ เรียนในบท 7.2–7.3 ตอนนี้จำแค่ว่า <b>ถ้ามี จะอยู่หน้าสุดของกลุ่มเสมอ</b> และ <b>an ใช้หน้าเสียงสระ</b></p>`},
+ {id:"art2",t:"ask",st:"C",q:"___ issue",o:["a","an"],a:1,ok:"ถูก issue ขึ้นต้นด้วยเสียงสระ (อิ) จึงใช้ an",no:"an issue — issue ขึ้นต้นด้วยเสียงสระ"},
+ {id:"art3",t:"ask",st:"C",q:"\"รัฐบาล (ของประเทศเรา ที่รู้กันอยู่)\" ใช้คำไหนนำหน้า government?",o:["a","an","the"],a:2,ok:"ใช่ ตัวที่รู้กันว่าตัวไหน ใช้ the",no:"the government — เป็นรัฐบาลที่รู้กันอยู่ว่าตัวไหน"},
+ {t:"say",st:"C",h:`<h3>6. Noun ไม่ค่อยอยู่ตัวเดียว</h3><p>ในประโยคจริง Noun มักมีคำมาเกาะ รวมกันเรียกว่า <b>Noun Phrase (กลุ่มคำนาม)</b> ในกลุ่มนี้มีคำสำคัญที่สุดคำเดียว เรียกว่า <b>คำหลัก (head noun)</b> และมักอยู่<b>ท้ายกลุ่ม</b></p>${np([["a","d"],["serious","m"],["problem","h"]],"ปัญหาร้ายแรง — คำหลักคือ problem")}`},
+ {t:"say",st:"C",h:`<h3>7. จุดที่คนไทยพลาด: ลำดับกลับกัน</h3><p>ภาษาไทยเอาคำขยายไว้<b>หลัง</b> แต่ภาษาอังกฤษเอาไว้<b>หน้า</b></p><div class="flip"><div><small>ไทย</small><span class="h1">พลังงาน</span> <span class="m1">หมุนเวียน</span></div><div class="arr">⇄</div><div class="en"><small>อังกฤษ</small><span class="m1">renewable</span> <span class="h1">energy</span></div></div>${np([["the","d"],["rapid","m"],["growth","h"]],"การเติบโตอย่างรวดเร็ว")}${np([["clean","m"],["water","h"]],"น้ำสะอาด")}<p>สูตร: <b>(a / the) + คำขยาย + คำหลัก</b></p>`},
+ {t:"order",st:"C",th:"พลังงานหมุนเวียน",w:["energy","renewable"],a:"renewable energy",ok:"ถูก คำขยายอยู่หน้า",no:"ต้องเป็น renewable energy — คำขยายอยู่หน้าคำหลัก"},
+ {t:"order",st:"C",th:"การเติบโตอย่างรวดเร็ว",w:["growth","the","rapid"],a:"the rapid growth",ok:"เยี่ยม the → คำขยาย → คำหลัก",no:"ต้องเป็น the rapid growth"},
+ {t:"ask",st:"C",q:"คำหลักของ \"the high cost\" คือ?",o:["the","high","cost"],a:2,ok:"ใช่ cost คือของที่เราพูดถึง high แค่บอกว่าสูง",no:"คำหลักคือ cost (อยู่ท้ายกลุ่ม) high เป็นคำขยาย"},
+ {t:"type",st:"C",q:"แปลเป็นอังกฤษ: \"ปัญหาร้ายแรง\"",acc:["a serious problem","serious problem","serious problems","a serious issue","serious issues","a severe problem"],loose:true,ok:"ถูก คำขยายอยู่หน้า",no:"ตัวอย่างคำตอบ: a serious problem"},
+ {t:"type",st:"C",q:"แปลเป็นอังกฤษ: \"เมืองใหญ่\"",acc:["big cities","a big city","large cities","a large city","big city","large city","major cities","a major city"],loose:true,ok:"ถูก",no:"ตัวอย่างคำตอบ: big cities / a large city"},
+ {t:"gate",st:"C",need:5},
+ {t:"say",st:"D",h:`<h3>8. Noun วางหน้า Noun ได้ด้วย</h3><p>Noun ตัวหน้าทำหน้าที่เหมือนคำขยาย บอกว่า "เป็นประเภทไหน" ส่วนตัวหลังคือคำหลัก</p>${np([["energy","m"],["policy","h"]],"นโยบายพลังงาน")}${np([["air","m"],["pollution","h"]],"มลพิษทางอากาศ")}${np([["tourism","m"],["industry","h"]],"อุตสาหกรรมการท่องเที่ยว")}<p>อ่านเป็นไทยให้อ่าน<b>จากหลังมาหน้า</b>: energy policy → นโยบาย + พลังงาน</p>`},
+ {t:"say",st:"D",h:`<h3>9. กฎเหล็ก: ตัวหน้าไม่เติม s</h3><p>แม้ความหมายจะหลายอัน Noun ตัวหน้าก็ยังเป็นรูปเดี่ยว</p>${tbl(["ผิด","ถูก"],[[`<span class="en noc">a cars factory</span>`,`<span class="en okc">a car factory</span>`],[`<span class="en noc">a students card</span>`,`<span class="en okc">a student card</span>`],[`<span class="en noc">energys prices</span>`,`<span class="en okc">energy prices</span>`]])}<p class="fb">s ไปเติมที่คำหลักแทนถ้าหลายอัน: energy price<b>s</b></p>`},
+ {t:"order",st:"D",th:"นโยบายพลังงาน",w:["policy","energy"],a:"energy policy",ok:"ถูก ตัวที่บอกประเภทอยู่หน้า",no:"ต้องเป็น energy policy"},
+ {t:"ask",st:"D",q:"คำหลักของ \"air pollution\" คือ?",o:["air","pollution"],a:1,ok:"ใช่ มันคือมลพิษ (ชนิดทางอากาศ)",no:"คำหลักคือ pollution · air บอกแค่ว่าเป็นมลพิษประเภทไหน"},
+ {t:"ask",st:"D",q:"ข้อไหนถูก?",o:["a cars factory","a car factory"],a:1,ok:"ถูก ตัวหน้าไม่เติม s",no:"a car factory — Noun ตัวหน้าไม่เติม s"},
+ {t:"type",st:"D",q:"แปล: \"อุตสาหกรรมการท่องเที่ยว\"",acc:["tourism industry","the tourism industry","travel industry","the travel industry","tourist industry","the tourist industry"],loose:true,ok:"เยี่ยม",no:"ตัวอย่างคำตอบ: the tourism industry"},
+ {t:"type",st:"D",q:"แปล: \"ค่าใช้จ่ายด้านการศึกษา\"",acc:["education costs","education cost","the cost of education","the costs of education","educational costs","education expenses","education spending","the cost of an education"],loose:true,ok:"ถูก (ขั้นต่อไปจะได้เห็นอีกแบบ: the cost of education)",no:"ตัวอย่างคำตอบ: education costs"},
+ {t:"gate",st:"D",need:4},
+ {t:"say",st:"E",h:`<h3>10. แบบที่งานวิชาการใช้เยอะที่สุด: A of B</h3><p><b>the A of B</b> = \"A ของ B\" ลำดับเหมือนภาษาไทยเลย แต่จุดสำคัญคือ <b>คำหลักอยู่หน้า of</b> ไม่ใช่ท้ายกลุ่ม</p>${np([["the","d"],["cost","h"],["of","o"],["living","m"]],"ค่าครองชีพ — คำหลักคือ cost")}${np([["the","d"],["number","h"],["of","o"],["students","m"]],"จำนวนนักเรียน — คำหลักคือ number (หนึ่งค่า)")}${np([["the","d"],["impact","h"],["of","o"],["tourism","m"]],"ผลกระทบของการท่องเที่ยว")}`},
+ {t:"say",st:"E",h:`<p>ทำไมต้องรู้ว่าคำหลักคือคำไหน? เพราะคำหลักคือตัวที่ตัดสินว่ากลุ่มนี้เป็น<b>หนึ่งหน่วยหรือหลายหน่วย</b> เราจะใช้เรื่องนี้ตอนเลือก is / are ในบทถัด ๆ ไป</p>${tbl(["Noun + Noun","= of แบบนี้ก็ได้"],[[`<span class="en">education costs</span>`,`<span class="en">the cost of education</span>`],[`<span class="en">water quality</span>`,`<span class="en">the quality of water</span>`]])}`},
+ {t:"ask",st:"E",q:"คำหลักของ \"the impact of tourism\" คือ?",o:["impact","tourism"],a:0,ok:"ถูก คำหลักอยู่หน้า of",no:"คำหลักคือ impact — ใน A of B คำหลักคือ A"},
+ {t:"ask",st:"E",q:"คำหลักของ \"the number of cars\" คือ?",o:["number","cars"],a:0,ok:"ใช่ number = หนึ่งค่า",no:"คำหลักคือ number"},
+ {t:"order",st:"E",th:"ค่าครองชีพ",w:["of","the","living","cost"],a:"the cost of living",ok:"เป๊ะ",no:"ต้องเป็น the cost of living"},
+ {t:"type",st:"E",q:"แปล: \"คุณภาพของการศึกษา\"",acc:["the quality of education","quality of education","education quality","the quality of the education","the education quality"],ok:"ถูก",no:"ตัวอย่างคำตอบ: the quality of education"},
+ {t:"type",st:"E",q:"แปล: \"ผลกระทบของมลพิษ\"",acc:["the impact of pollution","the effect of pollution","the effects of pollution","the impacts of pollution","impact of pollution","effect of pollution","effects of pollution","the impact of the pollution"],ok:"ถูก",no:"ตัวอย่างคำตอบ: the impact of pollution"},
+ {t:"gate",st:"E",need:4},
+ {t:"say",st:"F",h:`<h3>11. รวมร่าง: Noun Phrase ยาว ๆ</h3><p>ประโยค IELTS มักมีกลุ่มคำนามยาว แต่สร้างจากของที่มึงเพิ่งเรียนทั้งหมด ดูมันโตทีละขั้น:</p><div class="grow en"><div><b>problem</b></div><div>a <b>problem</b></div><div>a serious <b>problem</b></div><div>a serious air pollution <b>problem</b></div><div>a serious air pollution <b>problem</b> in big cities</div></div><p>ไม่ว่ายาวแค่ไหน ให้ถามตัวเองข้อเดียว: <b>คำหลักคือคำไหน</b></p>`},
+ {t:"ask",st:"F",q:"คำหลักของ \"the rapid growth of renewable energy in Asia\" คือ?",o:["rapid","growth","energy","Asia"],a:1,ok:"เก่ง คำหลักอยู่หน้า of",no:"คำหลักคือ growth — อยู่หน้า of ส่วนที่เหลือเป็นส่วนขยาย"},
+ {t:"order",st:"F",th:"ราคาที่อยู่อาศัยที่สูง",w:["of","the","high","housing","cost"],a:"the high cost of housing",ok:"เยี่ยม the + คำขยาย + คำหลัก + of + …",no:"ต้องเป็น the high cost of housing"},
+ {t:"type",st:"F",q:"แปล: \"นโยบายพลังงานของรัฐบาล\"",acc:["the government's energy policy","government energy policy","the energy policy of the government","the government energy policy","government's energy policy","the governments energy policy"],ok:"ถูก",no:"ตัวอย่างคำตอบ: the government's energy policy"},
+ {t:"ask",st:"F",q:"ข้อไหนเป็นภาษาอังกฤษที่ถูก?",o:["problem pollution air serious","a serious air pollution problem"],a:1,ok:"ถูก คำนำหน้า → คำขยาย → คำหลัก",no:"a serious air pollution problem — เรียงคำขยายไว้หน้า คำหลักไว้ท้าย"},
+ {t:"gate",st:"F",need:3},
+ {t:"write",st:"W",task:"เขียน 3 ประโยคสั้น ๆ เรื่องปัญหาในเมือง แต่ละประโยคต้องมี Noun Phrase ที่มึงประกอบเองอย่างน้อย 1 กลุ่ม เช่น air pollution, the cost of living, a serious problem · Verb ใช้คำง่าย ๆ ได้ เช่น is / causes / affects",focus:"noun phrases: word order (determiner + modifier + head noun), noun + noun with singular first noun, 'the X of Y' with head before of, word forms of nouns. Ignore advanced verb issues unless they make the sentence wrong."},
+ {t:"end",st:"W",sum:["Noun = ชื่อของ คน สิ่งของ สถานที่ ความคิด","เช็กเร็ว: แปลไทยได้ \"การ…/ความ…\" หรือชื่อสิ่ง / ดูหาง -tion -ment -ity -ness -ance","a / an / the อยู่หน้าสุดของกลุ่ม · an ใช้หน้าเสียงสระ","Noun อยู่: ต้นประโยค · หลัง Verb · หลัง in / of / for","(a / the) + คำขยาย + คำหลัก → a serious problem","Noun + Noun: ตัวหน้าบอกประเภท ไม่เติม s → energy policy","the A of B: คำหลักคือ A → the cost of living","ทุกกลุ่มคำนาม ถามตัวเอง: คำหลักคือคำไหน"]}],
+ remedial:{
+ A:[{t:"say",h:`<p>ไม่เป็นไร ลองอีกมุมนะ Noun คือคำที่ตอบคำถาม <b>"อะไร?"</b> หรือ <b>"ใคร?"</b> ได้ ลองเอาคำแปลไปใส่ในช่องนี้:</p>${line("ฉันสนใจ <b>___</b>")}${tbl(["ใส่ได้ = Noun","ใส่ไม่ได้"],[[`<span class="en okc">growth</span> (การเติบโต)`,`<span class="en noc">grow</span> (เติบโต)`],[`<span class="en okc">education</span> (การศึกษา)`,`<span class="en noc">educate</span> (สอน)`],[`<span class="en okc">decision</span> (การตัดสินใจ)`,`<span class="en noc">decide</span> (ตัดสินใจ)`]])}`},
+  {t:"ask",q:"ข้อไหนใส่ในช่อง \"ฉันสนใจ ___\" ได้?",o:["decide","decision"],a:1,ok:"ถูก decision = การตัดสินใจ",no:"decision (การตัดสินใจ) คือ Noun"},
+  {t:"type",q:"improve (ปรับปรุง) → Noun คือ?",acc:["improvement"],ok:"ถูก",no:"improvement (เติม -ment)"},
+  {t:"ask",q:"คำไหนเป็น Noun?",o:["aware","awareness","aware of"],a:1,ok:"ใช่ หาง -ness",no:"awareness (ความตระหนัก)"}],
+ B:[{t:"say",h:`<p>เทคนิค: <b>หา Verb ก่อน</b> แล้วดูข้างหน้า (ประธาน) และข้างหลัง (กรรม) ของมัน</p>${line(P("[N:The government] → builds → new [N:hospitals]."))}<p class="fb">builds คือ Verb · หน้า Verb = government · หลัง Verb = hospitals (new เป็นคำขยาย)</p>`},
+  {t:"tap",s:"Students need support from teachers.",a:[0,2,4],ok:"ครบ",no:"Noun คือ Students, support, teachers"},
+  {t:"tap",s:"Cities need better public transport.",a:[0,4],ok:"ถูก (better, public เป็นคำขยาย)",no:"Noun คือ Cities และ transport"}],
+ C:[{t:"say",h:`<p>จำภาพนี้: <b>ไทย = คำหลักก่อน</b> · <b>อังกฤษ = คำหลักท้าย</b></p>${tbl(["ไทย","อังกฤษ"],[["นโยบาย<b>ใหม่</b>",`<span class="en">a <b>new</b> policy</span>`],["ปัญหา<b>ใหญ่</b>",`<span class="en">a <b>big</b> problem</span>`],["อากาศ<b>สะอาด</b>",`<span class="en"><b>clean</b> air</span>`]])}`},
+  {t:"order",th:"นโยบายใหม่",w:["policy","new","a"],a:"a new policy",ok:"ถูก",no:"a new policy"},
+  {t:"type",q:"แปล: \"อากาศสะอาด\"",acc:["clean air","fresh air"],loose:true,ok:"ถูก",no:"clean air"}],
+ D:[{t:"say",h:`<p>อ่าน Noun + Noun เป็นไทยให้อ่าน<b>ถอยหลัง</b>: road safety → safety (ความปลอดภัย) + road (บนถนน)</p>`},
+  {t:"order",th:"ความปลอดภัยบนถนน",w:["safety","road"],a:"road safety",ok:"ถูก",no:"road safety"},
+  {t:"ask",q:"ข้อไหนถูก?",o:["an energys policy","an energy policy"],a:1,ok:"ถูก",no:"an energy policy — ตัวหน้าไม่เติม s"}],
+ E:[{t:"say",h:`<p>the A of B ง่ายกว่าที่คิด แปลตรงตัวจากไทยได้เลย: <b>"A ของ B"</b> → <b>the A of B</b> และคำหลักคือตัวที่อยู่ติดคำว่า "ของ" ฝั่งหน้า</p>`},
+  {t:"type",q:"แปล: \"จำนวนของนักเรียน\"",acc:["the number of students","number of students","the number of the students"],ok:"ถูก",no:"the number of students"},
+  {t:"ask",q:"คำหลักของ \"the quality of public services\"?",o:["quality","services"],a:0,ok:"ถูก",no:"quality"}],
+ F:[{t:"say",h:`<p>สร้างทีละชั้น: คำหลัก → เติมคำนำหน้า → เติมคำขยาย → เติม of + …</p><div class="grow en"><div><b>growth</b></div><div>the <b>growth</b></div><div>the rapid <b>growth</b></div><div>the rapid <b>growth</b> of cities</div></div>`},
+  {t:"order",th:"การเติบโตอย่างรวดเร็วของเมือง",w:["of","the","rapid","growth","cities"],a:"the rapid growth of cities",ok:"ถูก",no:"the rapid growth of cities"}]}
+}};
+// assign ids
+for(const [lid,T] of Object.entries(TUTOR)){T.map={};let n=0;T.beats.forEach(b=>{if(!b.id)b.id="m"+(n++);T.map[b.id]=b});for(const [st,arr] of Object.entries(T.remedial))arr.forEach((b,i)=>{b.id="r"+st+i;b.st=st+"r";T.map[b.id]=b})}
+const BUILT=Object.keys(TUTOR);
+const unlocked=id=>{const i=BUILT.indexOf(id);if(i<0)return false;if(i===0)return true;return !!(S.lessons[BUILT[i-1]]&&S.lessons[BUILT[i-1]].done)};
+function nextLesson(){for(const id of BUILT){if(!(S.lessons[id]&&S.lessons[id].done))return unlocked(id)?id:null}return null}
+let TU={};// transient ui: tap selections, order picks, busy flags
+function openLesson(id,restart){
+  const T=TUTOR[id];let st=S.lessons[id];
+  if(!st||st.v!==3||restart){const wasDone=!!(st&&st.done);st=S.lessons[id]={v:3,q:T.beats.map(b=>b.id),p:0,ans:{},qa:[],gate:{},done:wasDone,write:null}}
+  {const main=T.beats.map(b=>b.id);main.forEach((bid,k)=>{if(st.q.includes(bid))return;const prev=k?st.q.indexOf(main[k-1]):-1;if(prev>=st.p)st.q.splice(prev+1,0,bid)})}
+  L=st;L.id=id;TU={};go("lesson");setTimeout(scrollEnd,60);
+}
+const isQ=b=>["ask","type","tap","order"].includes(b.t);
+function advance(){
+  const T=TUTOR[L.id];L.p++;
+  const b=T.map[L.q[L.p]];
+  if(b&&b.t==="gate"&&!L.gate[b.id]){
+    const qs=T.beats.filter(x=>x.st===b.st&&isQ(x)),sc=qs.filter(x=>L.ans[x.id]&&L.ans[x.id].ok).length,pass=sc>=b.need;
+    L.gate[b.id]={sc,of:qs.length,pass};
+    if(!pass&&T.remedial[b.st])L.q.splice(L.p+1,0,...T.remedial[b.st].map(x=>x.id));
+    const dd=day();dd.stages=(dd.stages||0)+1;if(dd.stages>=2)dd.lesson=true;
+  }
+  TU={};save();render();setTimeout(scrollEnd,60);
+}
+function scrollEnd(){const e=document.getElementById("cur");if(e)e.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})}
+function record(b,ok,v,extra){L.ans[b.id]=Object.assign({ok,v},extra||{});if(!ok){S.errors.unshift({d:TODAY(),cat:TUTOR[L.id].cat,quote:(b.q||b.th||b.s||"")+" → "+(typeof v==="string"?v:""),why:b.no||"",src:"บท "+L.id})}save();render()}
+const nrm=s=>String(s||"").toLowerCase().replace(/[’]/g,"'").replace(/[^a-z' ]/g," ").replace(/\s+/g," ").trim();
+const strip=s=>s.replace(/^(the|a|an) /,"");
+async function judgeType(b,val){
+  const v=nrm(val),acc=b.acc.map(nrm);
+  let ok=acc.includes(v)||(b.loose&&acc.map(strip).includes(strip(v)));
+  if(ok){record(b,true,val);return}
+  if(sample){TU.busy=true;render();
+    try{let r=await sample.json(`A Thai learner (about IELTS Band 5) is practising English noun phrases. Prompt: ${b.q}. Expected answers include: ${b.acc.join(" | ")}. Learner answered: "${val}". Is the learner's answer correct, grammatical and natural with the same meaning? Small spelling slips count as wrong. Return only JSON: {"correct":true|false,"why":"one short sentence in casual Thai explaining","best":"the best English answer"}`);
+      if(typeof r==="string")r=JSON.parse(r);TU.busy=false;record(b,!!r.correct,val,{why:String(r.why||""),best:String(r.best||b.acc[0])});return}catch(e){TU.busy=false}}
+  record(b,false,val);
+}
+function beatHTML(b,i,active){
+  const a=L.ans[b.id];let h="",btn="";
+  if(b.t==="say"){h=`<div class="tb">${b.h}</div>`;if(active)btn=`<button class="btn red" data-act="tnext">เข้าใจแล้ว ไปต่อ</button>`}
+  else if(b.t==="ask"){h=`<div class="tb"><div class="qh">ลองตอบ</div><div class="qq">${esc(b.q)}</div><div class="opts ${b.o.some(o=>o.length>18)?"col":""}">${b.o.map((o,j)=>`<button class="opt ${/[a-z]/i.test(o)?"en":""} ${a?(j===b.a?"right":(a.v===j?"wrong":"")):""}" data-ask="${j}" ${a||!active?"disabled":""}>${esc(o)}</button>`).join("")}</div>${a?fbk(b,a):""}</div>`}
+  else if(b.t==="type"){h=`<div class="tb"><div class="qh">พิมพ์คำตอบ</div><div class="qq">${esc(b.q)}</div>${a?"":(active?`<div class="tyrow"><input class="fix en" id="tyin" autocomplete="off" autocapitalize="off" spellcheck="false" ${TU.busy?"disabled":""}><button class="btn" data-act="tysend" ${TU.busy?"disabled":""}>${TU.busy?'<span class="spin"></span>':"ส่ง"}</button></div>`:"")}${a?`<div class="me inline en">${esc(a.v)}</div>`+fbk(b,a):""}</div>`}
+  else if(b.t==="tap"){const sel=a?a.v:(TU.sel||[]);const ws=b.s.split(" ");
+    h=`<div class="tb"><div class="qh">แตะทุกคำที่เป็น Noun</div><div class="tapline en">${ws.map((w,j)=>{let c="";if(a){c=b.a.includes(j)?(sel.includes(j)?"right":"miss"):(sel.includes(j)?"wrong":"")}else if(sel.includes(j))c="sel";return `<button class="tapw ${c}" data-tw="${j}" ${a||!active?"disabled":""}>${esc(w)}</button>`}).join(" ")}</div>${!a&&active?`<p><button class="btn" data-act="tapchk" ${sel.length?"":"disabled"}>ตรวจ</button></p>`:""}${a?fbk(b,a):""}</div>`}
+  else if(b.t==="order"){const pick=a?a.v.split(" "):(TU.pick||[]).map(k=>b.w[k]);
+    h=`<div class="tb"><div class="qh">เรียงคำให้เป็น: <b>${esc(b.th)}</b></div><div class="ozone en ${a?(a.ok?"okz":"noz"):""}">${pick.length?pick.map(x=>`<span>${esc(x)}</span>`).join(""):'<i class="fb">แตะคำด้านล่างตามลำดับ</i>'}</div>${!a&&active?`<div class="opts en">${b.w.map((w,k)=>`<button class="opt" data-ow="${k}" ${(TU.pick||[]).includes(k)?"disabled":""}>${esc(w)}</button>`).join("")}</div><p style="display:flex;gap:8px"><button class="btn ghost" data-act="oclr">ล้าง</button><button class="btn" data-act="ochk" ${(TU.pick||[]).length===b.w.length?"":"disabled"}>ตรวจ</button></p>`:""}${a?fbk(b,a):""}</div>`}
+  else if(b.t==="gate"){const g=L.gate[b.id]||{};const T=TUTOR[L.id];
+    h=`<div class="tb gate ${g.pass?"pass":"fail"}"><div class="gnum num">${g.sc}/${g.of}</div><div><b>ด่าน "${esc(T.stages[b.st])}" ${g.pass?"ผ่านแล้ว":"ยังไม่แน่น"}</b><br>${g.pass?"แน่นพอแล้ว ไปเรื่องต่อไปกัน":"ไม่เป็นไร กูจะอธิบายอีกมุมแล้วให้ลองอีกนิดก่อนไปต่อ"}</div></div>`;if(active)btn=`<button class="btn red" data-act="tnext">ไปต่อ</button>`}
+  else if(b.t==="write"){const w=L.write||{};
+    h=`<div class="tb"><h3>ลงมือเขียน</h3><p>${esc(b.task)}</p>${active||!w.result?`<textarea id="wtext" placeholder="Write your three sentences here…" ${active?"":"disabled"}>${esc(w.text||"")}</textarea>`:`<div class="me inline en">${esc(w.text||"")}</div>`}${active?`<p><button class="btn red" data-act="check" ${w.busy?"disabled":""}>${w.busy?'<span class="spin"></span>กำลังตรวจ…':w.attempt?"ส่งฉบับแก้":"ส่งให้ตรวจ"}</button></p>`:""}${writeResult(w)}</div>`;
+    const can=w.result&&(w.result.manual?w.selfok:(w.attempt>=2||!(w.result.issues||[]).length));
+    if(active){if(w.result&&w.result.manual&&!w.selfok)btn=`<button class="btn ghost" data-act="selfok">ตรวจเองแล้ว ไปต่อ</button>`;else if(can)btn=`<button class="btn red" data-act="tnext">ไปสรุปบท</button>`}}
+  else if(b.t==="end"){const T=TUTOR[L.id];const wrong=Object.entries(L.ans).filter(([k,v])=>!v.ok).map(([k,v])=>[T.map[k],v]).filter(x=>x[0]);
+    h=`<div class="tb"><h3>สรุปบท ${L.id}: ${esc(T.title)}</h3><ul class="sumlist">${b.sum.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="tb"><h3>จุดที่มึงพลาดในบทนี้ (${wrong.length})</h3>${wrong.length?wrong.map(([q,v])=>`<div class="issue"><div>${esc(q.q||("เรียง: "+(q.th||""))||q.s)}</div><div class="en">มึงตอบ: <b>${esc(typeof v.v==="string"?v.v:Array.isArray(v.v)?v.v.map(j=>q.s.split(" ")[j]).join(", "):q.o?q.o[v.v]:"")}</b></div><div class="fb">${esc(v.why||q.no)}</div></div>`).join("")+`<p class="fb">แนวทาง: ทบทวนการ์ดของด่านที่พลาด แล้วถามกูในช่องด้านล่างได้เลยถ้ายังงง ข้อเหล่านี้ถูกเก็บใน Error Log แล้ว</p>`:'<p>ไม่พลาดเลย เยี่ยมมาก</p>'}</div>`;
+    if(active)btn=`<button class="btn red" data-act="finish">จบบทเรียน</button> <button class="btn ghost" data-act="restart">เรียนบทนี้ใหม่</button>`}
+  const qa=L.qa.filter(x=>x.at===i).map(x=>`<div class="me">${esc(x.q)}</div><div class="tb ans">${x.a==null?'<span class="spin"></span>กำลังคิด…':esc(x.a).replace(/\n/g,"<br>")}</div>`).join("");
+  const cont=(active&&isQ(b)&&a)?`<button class="btn red" data-act="tnext">ไปต่อ</button>`:btn;
+  return `<div class="beat" ${active?'id="cur"':""}>${h}${qa}${cont?`<div class="controw">${cont}</div>`:""}</div>`;
+}
+function fbk(b,a){return `<div class="fbk ${a.ok?"ok":"no"}"><b>${a.ok?"ถูกต้อง":"ยังไม่ใช่"}</b> ${esc(a.ok?b.ok:(a.why||b.no))}${!a.ok&&a.best?`<div class="en">คำตอบที่ดี: <b>${esc(a.best)}</b></div>`:""}</div>`}
+function vLesson(){
+  if(!L){go("path");return}
+  const T=TUTOR[L.id],cur=T.map[L.q[L.p]],stKeys=Object.keys(T.stages),curSt=(cur&&cur.st||"A").replace("r","");
+  const items=[];for(let i=0;i<=L.p&&i<L.q.length;i++)items.push(beatHTML(T.map[L.q[i]],i,i===L.p));
+  app.innerHTML=`<section class="wrap"><div class="lhead"><button class="btn ghost" data-go="path" aria-label="กลับ">‹</button><div><div class="pill">บท ${L.id}</div><h1>${esc(T.title)}</h1></div></div>
+  <div class="stagebar">${stKeys.map(k=>{const idx=stKeys.indexOf(k),ci=stKeys.indexOf(curSt);return `<div class="sg ${idx<ci?"past":idx===ci?"on":""}"><i></i><span>${esc(T.stages[k])}</span></div>`}).join("")}</div>
+  <div class="chat">${items.join("")}</div></section>
+  <form class="askbar" id="askf"><input id="askin" placeholder="สงสัยตรงไหน พิมพ์ถามติวเตอร์ได้เลย…" autocomplete="off"><button class="btn" ${sample?"":"disabled"}>ถาม</button></form>`;
+}
+function writeResult(w){
+  if(!w||!w.result)return "";
+  const r=w.result;
+  if(r.manual)return `<div class="note">ตอนนี้เรียก Claude ตรวจไม่ได้ ตรวจเองด้วยสรุปท้ายบท แล้วค่อยกดไปต่อ</div>`;
+  const iss=r.issues||[];
+  return `${r.praise?`<div class="fbk ok">${esc(r.praise)}</div>`:""}${iss.length?`<p><b>จุดที่ต้องแก้ (${iss.length})</b></p>`+iss.map(i=>`<div class="issue"><div class="qt">"${esc(i.quote)}" <span class="pill">${esc(i.category)}</span></div><div>${esc(i.why)}</div>${w.attempt<2?`<div class="fb">คำใบ้: ${esc(i.hint)}</div>`:""}</div>`).join("")+(w.attempt<2?`<p class="fb">แก้ในกล่องข้างบนเอง แล้วกด "ส่งฉบับแก้" เฉลยจะขึ้นหลังมึงลองแก้แล้ว</p>`:""):`<div class="fbk ok"><b>ไม่พบข้อผิดพลาด</b></div>`}${r.corrected?`<p><b>ฉบับแก้</b></p><div class="para en" style="font-size:18px">${esc(r.corrected)}</div>`:""}`;
+}
+async function checkWriting(){
+  const el=document.getElementById("wtext");const text=(el&&el.value||"").trim();if(text.length<15)return;
+  const T=TUTOR[L.id],b=T.map[L.q[L.p]],w=L.write=L.write||{};w.text=text;w.attempt=(w.attempt||0)+1;w.busy=true;render();
+  const att=w.attempt;
+  const prompt=`You are a patient IELTS writing tutor for a Thai learner (grammar about Band 5, target Band 8.0, British English preferred).
+Lesson ${L.id} focus: ${b.focus}
+Task given: ${b.task}
+Learner's text (attempt ${att}):
+"""${text}"""
+Rules:
+- List only real errors. Accept correct British or American variants. Do not mark style preferences.
+- "why": simple casual Thai, 1-2 sentences. "hint": Thai hint that guides without giving the full corrected sentence.
+- "category": one of ${CATS.join(", ")}.
+- "quote": the exact wrong words copied from the learner's text.
+- "praise": one short, specific compliment in Thai about the noun phrases they built.
+${att>1?'- This is the revision. Also give "corrected": the learner\'s sentences fully corrected, keeping their ideas and words (grammar fixes only).':'- Do NOT give corrected sentences.'}
+Return only JSON: {"praise":"","issues":[{"quote":"","category":"","why":"","hint":""}]${att>1?',"corrected":""':''}}`;
+  try{
+    if(!sample)throw 0;
+    let r=await sample.json(prompt);if(typeof r==="string")r=JSON.parse(r);
+    w.result={praise:String(r.praise||""),issues:Array.isArray(r.issues)?r.issues.slice(0,8):[],corrected:r.corrected?String(r.corrected):""};
+    w.result.issues.forEach(i=>S.errors.unshift({d:TODAY(),cat:CATS.includes(i.category)?i.category:T.cat,quote:String(i.quote||""),why:String(i.why||""),src:"บท "+L.id+" งานเขียน"}));
+  }catch(e){w.result={manual:true};w.attempt--}
+  w.busy=false;save();render();
+}
+async function askTutor(q){
+  const T=TUTOR[L.id],b=T.map[L.q[L.p]];const ctx=(b.h||b.q||b.task||b.th||b.s||"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").slice(0,700);
+  const entry={at:L.p,q,a:null};L.qa.push(entry);render();setTimeout(scrollEnd,60);
+  try{const r=await sample(`คุณคือติวเตอร์ภาษาอังกฤษของผู้เรียนชาวไทย (ระดับ IELTS ราว Band 5 เป้าหมาย 8.0 ชอบ British English) คุยแบบกันเอง ใช้ "กู/มึง" ได้ อธิบายเป็นภาษาไทย ยกตัวอย่างภาษาอังกฤษสั้น ๆ 1-3 ประโยค ตอบไม่เกิน 120 คำ ห้ามเฉลยคำถามที่ผู้เรียนกำลังทำอยู่ตรง ๆ ให้ใบ้แทน
+บทเรียน: ${L.id} ${T.title}
+ตอนนี้กำลังเรียน: ${ctx}
+คำถามของผู้เรียน: ${q}`);entry.a=String(r&&r.text||"").trim()||"ขอโทษ ตอบไม่ได้ตอนนี้"}catch(e){entry.a="ตอนนี้ติดต่อติวเตอร์ไม่ได้ ลองใหม่อีกครั้งนะ"}
+  save();render();
+}
+// ---------- vocab ----------
+function startVocab(){const q=vocabQueue();VS={list:[...q.due,...q.fresh],i:0,flip:false,again:[],extra:!q.due.length&&!q.fresh.length};
+  if(VS.extra){day().vocab=true;save()}
+  if(VS.extra)VS.list=Object.keys(S.vocab).map(Number).sort(()=>Math.random()-.5).slice(0,10);}
+function vVocab(){
+  if(!VS)startVocab();
+  const total=VS.list.length;
+  const top=`<div class="stats"><div class="stat"><div class="num">${seen()}</div><small>คำที่เห็นแล้ว / ${V.length}</small></div><div class="stat"><div class="num">${learned()}</div><small>จำได้แน่น</small></div><div class="stat"><div class="num">${vocabQueue().due.length}</div><small>รอทบทวนวันนี้</small></div></div>`;
+  if(!total||VS.i>=total){
+    if(!VS.extra&&total){day().vocab=true;save()}
+    app.innerHTML=`<section class="wrap sec"><h2>ศัพท์ IELTS</h2>${top}<div class="flash" style="justify-content:center;align-items:center;text-align:center"><div class="word">ครบแล้ว</div><p class="lead">${VS.extra?"รอบฝึกเพิ่มเสร็จแล้ว":"ทบทวนศัพท์วันนี้ครบแล้ว คำที่จำได้จะกลับมาให้ทบทวนในอีก 1, 3, 7, 14 และ 30 วัน"}</p><button class="btn ghost" data-act="vmore" ${seen()?"":"disabled"}>ฝึกเพิ่ม 10 คำ</button></div></section>`;return}
+  const x=V[VS.list[VS.i]],re=new RegExp("("+x.w.split(" ")[0].replace(/[^a-z-]/gi,"").slice(0,Math.max(4,x.w.split(" ")[0].length-2))+"[a-z]*)","i");
+  const box=(S.vocab[VS.list[VS.i]]||{}).box||0;
+  app.innerHTML=`<section class="wrap sec"><h2>ศัพท์ IELTS</h2>${top}
+  <div class="prog"><i style="width:${Math.round(VS.i/total*100)}%"></i></div>
+  <div class="flash">
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="chip">${TOPICS[x.t]}</span><span class="fb">${VS.i+1}/${total} ${box?"· ทบทวน":"· คำใหม่"}</span></div>
+    <div style="display:flex;gap:12px;align-items:center"><div class="word en">${esc(x.w)}</div>${tts?`<button class="spk" data-say="w" aria-label="ฟังเสียง">${ICON.spk}</button>`:""}</div>
+    <div class="fb en">${x.p==="n"?"noun":x.p==="v"?"verb":"adjective"}</div>
+    ${VS.flip?`<div style="font-size:22px;font-weight:700">${esc(x.th)}</div><div><span class="pill en">${esc(x.c)}</span></div><div class="ex en" style="font-size:18px">${esc(x.ex).replace(re,"<mark>$1</mark>")}</div>
+    <div style="display:flex;gap:10px;margin-top:auto;flex-wrap:wrap"><button class="btn ghost" data-act="vno" style="flex:1">ยังจำไม่ได้</button><button class="btn red" data-act="vyes" style="flex:1">จำได้แล้ว</button></div>`
+    :`<p class="lead" style="margin-top:auto">นึกความหมายและประโยคที่ใช้คำนี้ก่อน แล้วค่อยเปิดดู</p><button class="btn" data-act="vflip">ดูความหมาย</button>`}
+  </div></section>`;
+}
+function vAnswer(ok){
+  const k=VS.list[VS.i],t=TODAY();
+  if(!S.vocab[k]){S.newLog[t]=(S.newLog[t]||0)+1;S.vocab[k]={box:0,due:t}}
+  const e=S.vocab[k];
+  if(!VS.extra){if(ok){e.box=Math.min(5,e.box+1);e.due=addDays(t,IV[e.box])}else{e.box=0;e.due=t;if(!VS.again.includes(k)){VS.again.push(k);VS.list.push(k)}}}
+  VS.i++;VS.flip=false;save();render();
+}
+
+// ---------- errors ----------
+function vErrors(){
+  const cnt={};S.errors.forEach(e=>cnt[e.cat]=(cnt[e.cat]||0)+1);
+  const rows=Object.entries(cnt).sort((a,b)=>b[1]-a[1]),mx=rows.length?rows[0][1]:1;
+  app.innerHTML=`<section class="wrap sec"><h2>Error Log</h2><p class="lead">ทุกข้อผิดพลาดจาก Diagnostic งานเขียน และ Drill ถูกบันทึกไว้ที่นี่ Error Drill ทุกวันจะดึงหมวดที่พลาดบ่อยที่สุดมาฝึก</p>
+  <h3 style="margin:8px 0 12px">พลาดบ่อยที่สุด</h3>${rows.map(([c,n])=>`<div class="bar"><span>${esc(c)}</span><i style="width:${Math.max(6,n/mx*100)}%"></i><b class="num">${n}</b></div>`).join("")||'<div class="empty">ยังไม่มีข้อมูล</div>'}
+  <h3 style="margin:22px 0 4px">รายการล่าสุด</h3>${S.errors.slice(0,40).map(e=>`<div class="elog"><div class="meta">${esc(e.d)} · ${esc(e.src||"")} · ${esc(e.cat)}</div><div class="en"><b>"${esc(e.quote)}"</b></div><div>${esc(e.why)}</div></div>`).join("")||'<div class="empty">ยังไม่มีข้อผิดพลาด</div>'}</section>`;
+}
+async function startDrill(){
+  DR={items:null,i:0,show:false,busy:true,right:0};go("drill");
+  const cnt={};S.errors.forEach(e=>cnt[e.cat]=(cnt[e.cat]||0)+1);
+  const cats=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
+  try{
+    if(!sample)throw 0;
+    let r=await sample.json(`Create 5 short English sentences for a Thai learner (grammar about Band 5, target IELTS 8.0, British English) to correct. Each sentence has exactly ONE grammar error from these weak areas: ${cats.join(", ")}. Use IELTS topics (energy, environment, economy, education, health, technology, public policy). Keep grammar otherwise simple. Return only a JSON array: [{"wrong":"","answer":"the fully corrected sentence","cat":"one of the weak areas","why":"Thai explanation, one sentence"}]`);
+    if(typeof r==="string")r=JSON.parse(r);
+    if(!Array.isArray(r)||!r.length)throw 0;
+    DR.items=r.slice(0,5).map(o=>({wrong:String(o.wrong||""),answer:String(o.answer||""),cat:String(o.cat||cats[0]||"Grammar"),why:String(o.why||"")}));
+  }catch(e){DR.items=FALLBACK_DRILL}
+  DR.busy=false;render();
+}
+function vDrill(){
+  if(!DR){go("today");return}
+  if(DR.busy){app.innerHTML=`<section class="wrap sec"><h2>Error Drill</h2><p class="lead"><span class="spin"></span>กำลังสร้างโจทย์จากจุดอ่อนของมึง…</p></section>`;return}
+  if(DR.i>=DR.items.length){day().errors=true;save();
+    app.innerHTML=`<section class="wrap sec"><h2>Error Drill</h2><div class="flash" style="align-items:center;justify-content:center;text-align:center"><div class="word num">${DR.right}/${DR.items.length}</div><p class="lead">ข้อที่แก้ไม่ได้ถูกบันทึกลง Error Log แล้ว จะกลับมาให้ฝึกอีก</p><button class="btn red" data-go="today">กลับหน้าวันนี้</button></div></section>`;return}
+  const it=DR.items[DR.i];
+  app.innerHTML=`<section class="wrap sec"><h2>Error Drill</h2><div class="prog"><i style="width:${DR.i/DR.items.length*100}%"></i></div>
+  <div class="flash"><div style="display:flex;justify-content:space-between"><span class="chip">${esc(it.cat)}</span><span class="fb">${DR.i+1}/${DR.items.length}</span></div>
+  <div class="en" style="font-size:22px;font-weight:700">${esc(it.wrong)}</div>
+  <label class="fb" for="fix">พิมพ์ประโยคที่แก้แล้วทั้งประโยค</label><input class="fix" id="fix" autocomplete="off" ${DR.show?"disabled":""} value="${esc(DR.typed||"")}">
+  ${DR.show?`<div class="cmp en" style="margin:0"><div class="y" style="grid-column:1/-1"><small>เฉลย</small>${esc(it.answer)}</div><div class="why">${esc(it.why)}</div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" data-act="dno" style="flex:1">ฉันแก้ผิด</button><button class="btn red" data-act="dyes" style="flex:1">ฉันแก้ถูก</button></div>`
+  :`<button class="btn" data-act="dshow" style="margin-top:auto">ดูเฉลย</button>`}</div></section>`;
+}
+const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9' ]/g,"").replace(/\s+/g," ").trim();
+
+// ---------- events ----------
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||b.disabled)return;const d=b.dataset;
+  if(d.go){if(d.go==="vocab")VS=null;go(d.go);return}
+  if(d.lesson){openLesson(d.lesson);return}
+  if(d.say){say(V[VS.list[VS.i]].w);return}
+  if(view==="lesson"&&L){const T=TUTOR[L.id],cb=T.map[L.q[L.p]];
+    if(d.ask!=null){if(!L.ans[cb.id])record(cb,+d.ask===cb.a,+d.ask);return}
+    if(d.tw!=null){const j=+d.tw;TU.sel=TU.sel||[];TU.sel=TU.sel.includes(j)?TU.sel.filter(x=>x!==j):[...TU.sel,j];render();return}
+    if(d.ow!=null){TU.pick=[...(TU.pick||[]),+d.ow];render();return}
+    switch(d.act){
+     case "tnext":advance();return;
+     case "tysend":{const v=(document.getElementById("tyin").value||"").trim();if(v)judgeType(cb,v);return}
+     case "tapchk":{const sel=[...(TU.sel||[])].sort((x,y)=>x-y),ok=sel.length===cb.a.length&&sel.every((x,k)=>x===[...cb.a].sort((p,q)=>p-q)[k]);record(cb,ok,sel);return}
+     case "oclr":TU.pick=[];render();return;
+     case "ochk":{const v=TU.pick.map(k=>cb.w[k]).join(" ");record(cb,nrm(v)===nrm(cb.a),v);return}
+     case "check":checkWriting();return;
+     case "selfok":L.write.selfok=true;save();render();return;
+     case "finish":L.done=true;day().lesson=true;save();go("today");return;
+     case "restart":openLesson(L.id,true);return;
+    }
+  }
+  switch(d.act){
+   case "lesson":{const n=nextLesson();if(n)openLesson(n);else{const last=[...BUILT].reverse().find(id=>S.lessons[id]&&S.lessons[id].done)||BUILT[0];openLesson(last,true)}break}
+   case "vocab":VS=null;go("vocab");break;
+   case "drill":startDrill();break;
+   case "vflip":VS.flip=true;render();break;
+   case "vyes":vAnswer(true);break;
+   case "vno":vAnswer(false);break;
+   case "vmore":VS={list:Object.keys(S.vocab).map(Number).sort(()=>Math.random()-.5).slice(0,10),i:0,flip:false,again:[],extra:true};render();break;
+   case "dshow":DR.typed=document.getElementById("fix").value;DR.show=true;if(norm(DR.typed)===norm(DR.items[DR.i].answer)){DR.auto=true}render();break;
+   case "dyes":DR.right++;DR.i++;DR.show=false;DR.typed="";render();break;
+   case "dno":{const it=DR.items[DR.i];S.errors.unshift({d:TODAY(),cat:it.cat,quote:it.wrong,why:it.why,src:"Error Drill"});save();DR.i++;DR.show=false;DR.typed="";render();break}
+  }
+});
+document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;if(view==="drill"&&e.target.id==="fix"){const b=document.querySelector('[data-act="dshow"]');if(b)b.click()}if(view==="lesson"&&e.target.id==="tyin"){e.preventDefault();const b=document.querySelector('[data-act="tysend"]');if(b)b.click()}});
+document.addEventListener("submit",e=>{if(e.target.id!=="askf")return;e.preventDefault();const i=document.getElementById("askin"),q=(i.value||"").trim();if(q&&sample&&L)askTutor(q)});
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(NAV.some(n=>n[0]===h)&&h!==view){if(h==="vocab")VS=null;view=h;render()}});
+{const h=location.hash.slice(1);if(NAV.some(n=>n[0]===h))view=h}
+render();
+
+// ---------- capabilities ----------
+(async()=>{
+  try{
+    const c=window.claude;if(!c||!c.use)return;
+    const [d,u,sm,t]=await Promise.all([c.use("db"),c.use("user"),c.use("sample"),c.use("tts")]);
+    sample=sm||null;tts=t||null;
+    if(d&&u){
+      const id=await u.id();db=d;ref=d.collection("data/users/"+id).doc("state");
+      const timer=new Promise(r=>setTimeout(()=>r("timeout"),10000));
+      const snap=await Promise.race([ref.get(),timer]);
+      if(snap!=="timeout"){
+        const data=snap&&(typeof snap.data==="function"?snap.data():(snap.data!==undefined?snap.data:snap));
+        if(data&&data.v){S=Object.assign(fresh(),data)}else{persist()}
+      }
+    }
+    if(view!=="lesson"&&view!=="drill")render();
+  }catch(e){}
+})();
+}
+</script>
+</body>
+</html>
